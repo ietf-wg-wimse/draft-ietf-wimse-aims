@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T07:15:51.764437+00:00",
+  "timestamp": "2026-11-29T06:05:22.478716+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -8724,13 +8724,13 @@
       "labels": [],
       "body": "Added SPIFFE Workload API and SPIFFE Federation references. Enhanced agent credentials section with details on key-bound and bearer credentials. Expanded JWT-based authentication explanation and clarified WIMSE Proof Tokens usage.",
       "createdAt": "2026-11-25T13:48:14Z",
-      "updatedAt": "2026-11-25T19:55:52Z",
+      "updatedAt": "2026-11-27T15:12:20Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
       "headRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "headRefName": "PieterKas-patch-27",
-      "headRefOid": "cc88113915ee67c8e10a2437f6d2bd82e95d8edc",
+      "headRefOid": "92c3598c21504c372c24bbff97ea264b057e69cb",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -8805,12 +8805,6 @@
               "originalPosition": 26,
               "body": "Also should we not talk of the fact that during runtime, Agents could obtain additional credentials such as OAuth tokens, Transaction Tokens for the execution of their tasks.",
               "createdAt": "2026-11-25T14:48:06Z",
-              "updatedAt": "2026-11-25T14:53:38Z"
-            },
-            {
-              "originalPosition": 26,
-              "body": "```suggestion\nAn Agent may have bearer credentials, key-bound credentials, or both. {{Section 3.1.3 of WIMSE-ARCH}} and {{Section 4.4 of WIMSE-ARCH}} describe the distinction between these types of credentials:\n- Key-bound credentials like the WIT, WIC, X.509-SVID and WIT-SVID . Each binds a public key to the agent identifier, and the agent authenticates by proving possession of the corresponding private key. \n- Bearer credential like the JWT-SVID, OAuth Access Tokens, and OAuth Transaction Tokens. Each is signed by the issuer and the agent authenticates by presenting it. \n\nDeployments that use bearer credentials depend on short lifetimes, audience restriction and transport protection in place of key binding, as described in {{Section 5 of !BEARER=RFC6750}}. {{agent_authentication}} describes how Agents use key-bound and bearer credentials for authentication.\n```",
-              "createdAt": "2026-11-25T14:51:23Z",
               "updatedAt": "2026-11-25T14:53:38Z"
             },
             {
@@ -8958,6 +8952,146 @@
               "body": "are JWT-SVIDs conveyed via `Authorization: Bearer <...jwt...>`? If so, okay but that should be qualified as such.  ",
               "createdAt": "2026-11-25T19:55:52Z",
               "updatedAt": "2026-11-25T19:55:52Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABavtB0w",
+          "commit": {
+            "abbreviatedOid": "cc88113"
+          },
+          "author": "identitymonk",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T14:43:45Z",
+          "updatedAt": "2026-11-27T14:43:47Z",
+          "comments": [
+            {
+              "originalPosition": 18,
+              "body": "It just that this sentence starts with \"Agents MUST possess credentials that provide a cryptographic binding to the agent identifier. These credentials are considered primary credentials that are provisioned at runtime. \" and the next one starts with \"Agents MUST possess credentials that provide a cryptographic binding to the agent identifier. These credentials are considered primary credentials that are provisioned at runtime. \" too",
+              "createdAt": "2026-11-27T14:43:46Z",
+              "updatedAt": "2026-11-27T14:44:17Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABavvmTA",
+          "commit": {
+            "abbreviatedOid": "cc88113"
+          },
+          "author": "identitymonk",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T14:47:05Z",
+          "updatedAt": "2026-11-27T14:47:05Z",
+          "comments": [
+            {
+              "originalPosition": 26,
+              "body": "I would explicitely express as you just said. Let me suggest.",
+              "createdAt": "2026-11-27T14:47:05Z",
+              "updatedAt": "2026-11-27T14:47:06Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABavzCmA",
+          "commit": {
+            "abbreviatedOid": "cc88113"
+          },
+          "author": "identitymonk",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "Responding to your feedback",
+          "createdAt": "2026-11-27T14:51:22Z",
+          "updatedAt": "2026-11-27T14:51:49Z",
+          "comments": [
+            {
+              "originalPosition": 26,
+              "body": "```suggestion\nAn Agent may have bearer credentials, key-bound credentials, or both. {{Section 3.1.3 of WIMSE-ARCH}} and {{Section 4.4 of WIMSE-ARCH}} describe the distinction between these types of credentials. The WIT, WIC, X.509-SVID and WIT-SVID are key-bound credentials. Each binds a public key to the agent identifier, and the agent authenticates by proving possession of the corresponding private key. The JWT-SVID is a bearer credential. It is signed by the issuer and asserts the agent identifier, and the agent authenticates by presenting it. Presentation of the JWT-SVID SHOULD be prevented or at the very least constrained to expected audiences by controlling the `aud` claim as defined in {{RFC 6750}}. Deployments that use bearer credentials depend on short lifetimes, audience restriction and transport protection in place of key binding, as described in {{Section 5 of !BEARER=RFC6750}}. {{agent_authentication}} describes how Agents use key-bound and bearer credentials for authentication.\n```",
+              "createdAt": "2026-11-27T14:51:22Z",
+              "updatedAt": "2026-11-27T14:51:49Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABav_scQ",
+          "commit": {
+            "abbreviatedOid": "cc88113"
+          },
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T15:07:55Z",
+          "updatedAt": "2026-11-27T15:07:55Z",
+          "comments": [
+            {
+              "originalPosition": 18,
+              "body": "Ah! It is another duplciate line. Yup, let's delete it. Thank @identitymonk ",
+              "createdAt": "2026-11-27T15:07:55Z",
+              "updatedAt": "2026-11-27T15:07:55Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABawAOsQ",
+          "commit": {
+            "abbreviatedOid": "cc88113"
+          },
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T15:08:40Z",
+          "updatedAt": "2026-11-27T15:08:40Z",
+          "comments": [
+            {
+              "originalPosition": 18,
+              "body": "```suggestion\n```",
+              "createdAt": "2026-11-27T15:08:40Z",
+              "updatedAt": "2026-11-27T15:08:40Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABawBm7A",
+          "commit": {
+            "abbreviatedOid": "f76f7b2"
+          },
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T15:10:27Z",
+          "updatedAt": "2026-11-27T15:10:27Z",
+          "comments": [
+            {
+              "originalPosition": 20,
+              "body": "Agreed we need a big cleanup on normative language. An informative draft should have very few things, if any that is normative.\n",
+              "createdAt": "2026-11-27T15:10:27Z",
+              "updatedAt": "2026-11-27T15:10:28Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOQP22qc8AAAABawB0Xw",
+          "commit": {
+            "abbreviatedOid": "f76f7b2"
+          },
+          "author": "PieterKas",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-27T15:10:44Z",
+          "updatedAt": "2026-11-27T15:10:45Z",
+          "comments": [
+            {
+              "originalPosition": 19,
+              "body": "```suggestion\nAgents must possess credentials that provide a cryptographic binding to the agent identifier. These credentials are considered primary credentials that are provisioned at runtime. An identifier alone is insufficient unless it is carried in a credential that cryptographically binds it to the agent, either through the issuer's signature or through a key the agent proves possession of.\n```",
+              "createdAt": "2026-11-27T15:10:45Z",
+              "updatedAt": "2026-11-27T15:10:45Z"
             }
           ]
         }
