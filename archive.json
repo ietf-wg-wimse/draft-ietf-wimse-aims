@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T06:05:22.478716+00:00",
+  "timestamp": "2026-12-01T14:49:56.624137+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3145,7 +3145,7 @@
       "labels": [],
       "body": "I wanted to push back on the statement that \"AIMS requires tamper-evident audit logs\" in https://mailarchive.ietf.org/arch/msg/wimse/7WwiusWW7wMZSuhkK1o5T_bBKpE/ because such a requirement isn't about interop and thus arguable out of place as a normative things. But I was somewhat disappointed to find that the statement was correct per https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims-00#section-11-3 \n\nI'd argue we should change that. \n\n",
       "createdAt": "2026-10-23T16:52:33Z",
-      "updatedAt": "2026-11-24T21:17:09Z",
+      "updatedAt": "2026-12-01T05:03:37Z",
       "closedAt": null,
       "comments": [
         {
@@ -3203,6 +3203,13 @@
           "body": "@bc-pi yeah, that last one was word salad. simpler version: the implementations on this thread catch two different things. a hash chain over the records catches a record changed inside the set. records cut off the end only get caught if the head is committed somewhere the writer does not control. both are just facts about what the code does, so a descriptive doc can say them with zero normative language. that is the whole point i was trying to make.",
           "createdAt": "2026-11-24T21:14:59Z",
           "updatedAt": "2026-11-24T21:17:09Z"
+        },
+        {
+          "author": "arkadeo-netizen",
+          "authorAssociation": "NONE",
+          "body": "A framing that may reconcile the two sides of this thread.\n\nTamper-evidence proves one property: that the record presented later is the record that was written at the time. It does not prove the decision recorded was correct, and it does not prove the action recorded was authorized. Those are separate properties, and a requirement can claim the first while explicitly disclaiming the other two.\n\nStated that way, the requirement is narrower than it may read. It does not ask an implementation to be right about authorization. It asks that whatever the implementation decided, it cannot quietly rewrite afterward. The cost argument matters here: if the mechanism is a commitment over the record as written, the requirement is cheap precisely because it demands nothing about the quality of the decision, only about the survival of the record of it.\n\nThe alternative is worse than no requirement. A record that can be edited after the fact will be treated, in any dispute, as if it had been. A log that might have been rewritten carries no more weight than the operator's word, and the operator's word is what the log was supposed to replace.\n\nSo my suggestion: keep the requirement, and bound it in the text. Require that the record be tamper-evident. State plainly that tamper-evidence establishes integrity of the record only, not correctness of the decision or authorization of the action.\n\nStephen D. Smith, AeP Labs",
+          "createdAt": "2026-12-01T05:03:37Z",
+          "updatedAt": "2026-12-01T05:03:37Z"
         }
       ]
     },
@@ -3367,16 +3374,31 @@
       "id": "I_kwDOQP22qc8AAAABgiSUkQ",
       "title": "Please keep in mind that people are now planning migrations to PQC",
       "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/181",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "rjb4standards",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "Trust verification is very different in a PQC era. Certificate chains are being replaced by Trust Registry lookups:\nhttps://www.energycentral.com/intelligent-utility/post/a-trust-control-plane-for-public-trust-infrastructure-pti-t4Li00S02OlbhOu \n\nWe are using this Internet Draft to produce opaque zero trust identifiers that never leak PII; https://www.ietf.org/archive/id/draft-brooks-ztdnaid-new-04.txt \n",
       "createdAt": "2026-11-18T22:55:32Z",
-      "updatedAt": "2026-11-18T23:19:01Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-11-30T17:20:27Z",
+      "closedAt": "2026-11-30T17:14:41Z",
+      "comments": [
+        {
+          "author": "bc-pi",
+          "authorAssociation": "COLLABORATOR",
+          "body": "not relevant to AIMS work  ",
+          "createdAt": "2026-11-30T17:14:40Z",
+          "updatedAt": "2026-11-30T17:14:40Z"
+        },
+        {
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "body": "@bc-pi Are you saying that AI Agent Identity trust verification is not in scope for AIMS work?",
+          "createdAt": "2026-11-30T17:20:27Z",
+          "updatedAt": "2026-11-30T17:20:27Z"
+        }
+      ]
     },
     {
       "number": 182,
@@ -3390,7 +3412,7 @@
       "labels": [],
       "body": "List identified gaps",
       "createdAt": "2026-11-18T22:57:20Z",
-      "updatedAt": "2026-11-23T13:32:26Z",
+      "updatedAt": "2026-12-01T06:14:56Z",
       "closedAt": null,
       "comments": [
         {
@@ -3406,6 +3428,13 @@
           "body": "Three more from the principal's side, in case they belong on the list:\n\n- Withdrawal of the principal's standing. Section 11 covers revoked or downgraded authorization of the agent. Nothing covers the user or organization behind the agent ceasing to be accepted while the agent's tokens remain valid, and the time to refusal is \"without undue delay\", counted from when a notification is received rather than from the withdrawal.\n- Resolution of `sub` back to the user. Audit records are retained \"according to the security policy of the deployment\"; who may map a subject identifier back to the person, on what grounds and with what record is not stated (#176 would add resolution under the deployment's policy).\n- What a status check tells the party that answers. Introspection is a call per token and SSF subscriptions are per subject; a status list fetched whole is not (Token Status List, Section 12.1). The text does not say which the deployment should prefer when correlation matters.\n\ndraft-molas-agent-principal-refs-00 states these as checkable properties (P4 to P6) and grades -01 against them in Section 6.1. Happy to turn any of them into a PR.",
           "createdAt": "2026-11-23T13:32:26Z",
           "updatedAt": "2026-11-23T13:32:26Z"
+        },
+        {
+          "author": "arkadeo-netizen",
+          "authorAssociation": "NONE",
+          "body": "One record consequence for the principal-standing gap, which the gap entry should carry with it.\n\nThe draft's \"without undue delay\" is counted from when a notification is received. That choice makes an interval invisible: the decisions made after the principal's standing was withdrawn but before the withdrawal was known. Those decisions were authorized against a standing that no longer existed, through no fault of the relying party, and they are exactly the decisions a later review will need to identify, because liability and remediation both turn on which actions ran inside the interval.\n\nCounting from receipt answers how fast the system reacted. It cannot answer what the system did while it did not know. Only the record can, and only if the decision record binds the principal's standing as evaluated at the time of the action, rather than as known at the time of refusal. A record that carries the evaluated standing lets a reviewer draw the interval's boundaries afterward; a record that does not leaves the gap's hardest case unreconstructable, which is the condition the gaps section exists to prevent.\n\nSo I would urge that the gap entry name the record requirement alongside the behavior requirement: not only that refusal follow withdrawal without undue delay, but that decisions taken between withdrawal and refusal be identifiable as such from the record.\n\nStephen D. Smith, AeP Labs",
+          "createdAt": "2026-12-01T06:14:56Z",
+          "updatedAt": "2026-12-01T06:14:56Z"
         }
       ]
     },
@@ -3469,7 +3498,7 @@
       "labels": [],
       "body": "At IETF 127 Atul Tulshibagwale (@tulshi) pointed out that although AIMS references JWT-SVIDs, it does not describe how to use them (other JWTs) for authentication.",
       "createdAt": "2026-11-25T13:39:58Z",
-      "updatedAt": "2026-11-25T19:56:33Z",
+      "updatedAt": "2026-12-01T06:11:19Z",
       "closedAt": null,
       "comments": [
         {
@@ -3478,6 +3507,13 @@
           "body": "is #187 for this? ",
           "createdAt": "2026-11-25T19:56:33Z",
           "updatedAt": "2026-11-25T19:56:33Z"
+        },
+        {
+          "author": "arkadeo-netizen",
+          "authorAssociation": "NONE",
+          "body": "One addition to what PR #187 is drafting, on the sentence the new authentication description most needs.\n\nThe PR clarifies the credential mechanics, and that is the right content as far as it goes. But in a draft whose purpose is composing identity and authorization, the authentication section is the exact place a reader will blur the two layers, so I would urge that the description state the boundary plainly: successful authentication establishes which workload is acting. It is an input to the authorization decision. It is not the decision, and a relying party that treats a validated JWT-SVID as permission has skipped the step this document exists to describe.\n\nThe companion point concerns the record. When a relying party does make the authorization decision, what it relied on should be recoverable later: which credential type was presented and validated, and the policy state against which the decision was evaluated. Authentication events are logged by default in most stacks. Authorization decisions are the ones that go missing, and they are the ones a later review needs. Naming that expectation in the authentication description costs little and prevents the most likely misreading of the section.\n\nStephen D. Smith, AeP Labs",
+          "createdAt": "2026-12-01T06:11:19Z",
+          "updatedAt": "2026-12-01T06:11:19Z"
         }
       ]
     }
@@ -9096,6 +9132,32 @@
           ]
         }
       ]
+    },
+    {
+      "number": 188,
+      "id": "PR_kwDOQP22qc8AAAABTGnQ0A",
+      "title": "Clarify capture coverage and source dependence in audit records",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/188",
+      "state": "OPEN",
+      "author": "MikhailSergeev369",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Section 11 asks implementations to let operators reconstruct a complete execution chain. Two services can each sign a report and still miss the same action if both reports use one collector. The proposed text explains what a completeness claim depends on and how a reviewer can identify reports that draw on the same observation.\r\n\r\nSection 13 adds the corresponding condition for a compliance finding. An empty search result supports a finding that an action did not occur only when the action would have been captured and its record would have been visible to the reviewer.\r\n\r\nThe wording follows Mikhail Sergeev\u2019s proposed additions to both sections, Staford Titus Selvaraj\u2019s review and response, and James He\u2019s suggestion to identify the collector or upstream record for each report. Independence is assessed for the particular claim. Two issuers can still give separate accounts of what each received.\r\n\r\nSongbo Bu\u2019s [worked example](https://mailarchive.ietf.org/arch/msg/wimse/BodFpzmY9Z23qdBBXnL_UChGHXE/) illustrates two cases relevant to Section 11: two reports based on one identified collector, and a signed report whose source cannot be verified.\r\n\r\n[Proposed text on the WIMSE list](https://mailarchive.ietf.org/arch/msg/wimse/2K0CDgtNy2eAnBsJRJp4hhK44ig/) \u00b7 [Staford\u2019s response](https://mailarchive.ietf.org/arch/msg/wimse/mP8kp_diT2An0l_BUrIPYJ3xDwc/) \u00b7 [James\u2019s proposed addition](https://mailarchive.ietf.org/arch/msg/wimse/NxzzSYIOSUaCsLj_ZsbBmPQLhgU/)\r\n\r\nRelated to #161, which discusses the integrity of recorded events.\r\n\r\nAn AI agent submitted this PR on my behalf. I approved the text and authorized its submission.",
+      "createdAt": "2026-12-01T01:22:13Z",
+      "updatedAt": "2026-12-01T03:49:23Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
+      "baseRefName": "main",
+      "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
+      "headRepository": "MikhailSergeev369/draft-ietf-wimse-aims",
+      "headRefName": "audit-capture-coverage",
+      "headRefOid": "e52344bef9253469cb8d1305b1c8270877436225",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
