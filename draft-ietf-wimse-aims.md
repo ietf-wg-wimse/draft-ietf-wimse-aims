@@ -428,6 +428,10 @@ End-to-end audit is enabled when Agents, Users, Systems, LLMs, Tools, services a
 
 Implementations SHOULD provide operators the ability to reconstruct a complete execution chain of an agent task, including delegated authority, intermediate calls, and resulting actions across service boundaries.
 
+A claim that an execution chain is complete depends on which actions and paths the deployment captured during the interval under review and which records were available. Reports from a common source can share a gap even when different parties sign them.
+
+Audit records should identify the collector or upstream record from which each report was derived. When two reports derive a claim from the same capture, they do not provide independent observations for that claim. If the relevant sources are unknown, independent acquisition remains unestablished.
+
 # Agent Authentication and Authorization Policy {#agent_auhtentication_and_authorization_policy}
 The configuration and runtime parameters for Agent Identifiers {{agent_identifiers}}, Agent Credentials {{agent_credentials}}, Agent Credential Provisioning {{agent_credential_provisioning}}, Agent Authentication {{agent_authentication}}, Agent Authorization {{agent_authorization}} and Agent Monitoring, Observability and Remediation {{agent_monitoring_and_remediation}} collectively constitute the authentication and authorization policy within which the Agent operates within an AIMS implementation.
 
@@ -435,6 +439,8 @@ Because these parameters are highly deployment and risk-model-specific (and ofte
 
 # Agent Compliance {#agent_compliance}
 Compliance for Agent-based systems SHOULD be assessed by auditing observed behavior and recorded evidence (logs, signals, and authorization decisions) against the deployment’s Agent Authentication and Authorization Policy {{agent_auhtentication_and_authorization_policy}}. Since compliance criteria are specific to individual deployments, organizations, industries and jurisdictions, they are out of scope for this framework though implementers SHOULD ensure strong observability and accountable governance, subject to their specific business needs.
+
+The absence of a matching record supports a finding that an action did not occur only if an in-scope occurrence would have been captured and visible in the records reviewed. Any assumptions about capture or availability also qualify that finding.
 
 # Security Considerations
 
