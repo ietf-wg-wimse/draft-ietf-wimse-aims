@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T14:49:56.624137+00:00",
+  "timestamp": "2026-12-04T00:07:44.064956+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3412,7 +3412,7 @@
       "labels": [],
       "body": "List identified gaps",
       "createdAt": "2026-11-18T22:57:20Z",
-      "updatedAt": "2026-12-01T06:14:56Z",
+      "updatedAt": "2026-12-01T21:18:19Z",
       "closedAt": null,
       "comments": [
         {
@@ -3435,6 +3435,13 @@
           "body": "One record consequence for the principal-standing gap, which the gap entry should carry with it.\n\nThe draft's \"without undue delay\" is counted from when a notification is received. That choice makes an interval invisible: the decisions made after the principal's standing was withdrawn but before the withdrawal was known. Those decisions were authorized against a standing that no longer existed, through no fault of the relying party, and they are exactly the decisions a later review will need to identify, because liability and remediation both turn on which actions ran inside the interval.\n\nCounting from receipt answers how fast the system reacted. It cannot answer what the system did while it did not know. Only the record can, and only if the decision record binds the principal's standing as evaluated at the time of the action, rather than as known at the time of refusal. A record that carries the evaluated standing lets a reviewer draw the interval's boundaries afterward; a record that does not leaves the gap's hardest case unreconstructable, which is the condition the gaps section exists to prevent.\n\nSo I would urge that the gap entry name the record requirement alongside the behavior requirement: not only that refusal follow withdrawal without undue delay, but that decisions taken between withdrawal and refusal be identifiable as such from the record.\n\nStephen D. Smith, AeP Labs",
           "createdAt": "2026-12-01T06:14:56Z",
           "updatedAt": "2026-12-01T06:14:56Z"
+        },
+        {
+          "author": "MarcMolas",
+          "authorAssociation": "NONE",
+          "body": "A correction to my comment of 23 November, and one more candidate.\n\nCorrection. I wrote that nothing covers the user behind the agent ceasing to be accepted. Section 11 does name \"subject disabled\" among the signals a recipient acts on, so the path is there. What is not stated is the bound: enforcement is \"without undue delay\" after a notification is received, with no figure and no count from the event itself. I agree with Stephen D. Smith above that the entry should also ask for a record from which the decisions taken between the withdrawal and the refusal can be identified afterwards, by their time and the answer each rested on, without the record naming the user.\n\nCandidate. Section 10.5.1 covers how the user is authenticated. Nothing says how a resource server in another organization, with no prior relationship (#146, #175), can tell that an accountable person stands behind the `sub` it receives, or at what assurance that was established. It is the user side of the same gap, and it is specific to agents: before, that resource server dealt with the person directly.\n\nHappy to turn either into a PR.",
+          "createdAt": "2026-12-01T21:18:18Z",
+          "updatedAt": "2026-12-01T21:18:18Z"
         }
       ]
     },
