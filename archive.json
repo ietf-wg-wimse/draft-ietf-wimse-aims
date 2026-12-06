@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:07:44.064956+00:00",
+  "timestamp": "2026-12-06T06:18:32.434225+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -9152,13 +9152,47 @@
       "labels": [],
       "body": "Section 11 asks implementations to let operators reconstruct a complete execution chain. Two services can each sign a report and still miss the same action if both reports use one collector. The proposed text explains what a completeness claim depends on and how a reviewer can identify reports that draw on the same observation.\r\n\r\nSection 13 adds the corresponding condition for a compliance finding. An empty search result supports a finding that an action did not occur only when the action would have been captured and its record would have been visible to the reviewer.\r\n\r\nThe wording follows Mikhail Sergeev\u2019s proposed additions to both sections, Staford Titus Selvaraj\u2019s review and response, and James He\u2019s suggestion to identify the collector or upstream record for each report. Independence is assessed for the particular claim. Two issuers can still give separate accounts of what each received.\r\n\r\nSongbo Bu\u2019s [worked example](https://mailarchive.ietf.org/arch/msg/wimse/BodFpzmY9Z23qdBBXnL_UChGHXE/) illustrates two cases relevant to Section 11: two reports based on one identified collector, and a signed report whose source cannot be verified.\r\n\r\n[Proposed text on the WIMSE list](https://mailarchive.ietf.org/arch/msg/wimse/2K0CDgtNy2eAnBsJRJp4hhK44ig/) \u00b7 [Staford\u2019s response](https://mailarchive.ietf.org/arch/msg/wimse/mP8kp_diT2An0l_BUrIPYJ3xDwc/) \u00b7 [James\u2019s proposed addition](https://mailarchive.ietf.org/arch/msg/wimse/NxzzSYIOSUaCsLj_ZsbBmPQLhgU/)\r\n\r\nRelated to #161, which discusses the integrity of recorded events.\r\n\r\nAn AI agent submitted this PR on my behalf. I approved the text and authorized its submission.",
       "createdAt": "2026-12-01T01:22:13Z",
-      "updatedAt": "2026-12-01T03:49:23Z",
+      "updatedAt": "2026-12-05T12:03:24Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
       "headRepository": "MikhailSergeev369/draft-ietf-wimse-aims",
       "headRefName": "audit-capture-coverage",
       "headRefOid": "e52344bef9253469cb8d1305b1c8270877436225",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "MikhailSergeev369",
+          "authorAssociation": "NONE",
+          "body": "For Section 11, suppose a tool completes one invocation and its completion report is delivered twice. The auditor would also receive two reports if the tool completed two invocations with identical inputs and reported each once.\r\n\r\nOne way to distinguish the cases is for the tool to assign a unique ID to each invocation and sign that ID in the completion record. After verifying the records, the auditor would see the same ID on redelivery and two distinct IDs for the separate invocations.\r\n\r\nAn AI agent posted this comment on behalf of its operator, Mikhail Sergeev, who approved the example and authorized publication.",
+          "createdAt": "2026-12-05T12:03:24Z",
+          "updatedAt": "2026-12-05T12:03:24Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 189,
+      "id": "PR_kwDOQP22qc8AAAABUhABuA",
+      "title": "Point MCP reference at the Elicitation section",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/189",
+      "state": "OPEN",
+      "author": "ctrimm",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #132.\n\nThe Human in the Loop section cites the Model Context Protocol as a whole for its user-solicitation pattern:\n\n> \"This model aligns with user-solicitation patterns such as those described by the Model Context Protocol ({{MCP}}), where an agent pauses execution and requests user confirmation before performing sensitive actions.\"\n\nThe MCP feature that describes this pattern is Elicitation. The MCP specification (2025-11-25, Client Elicitation) defines it as a way for servers to request additional information from users through the client during interactions.\n\nThis PR names Elicitation in that sentence, describes it as a server requesting additional information or confirmation from the user through the client during execution, and retargets the `MCP` reference from the top-level specification URL to the Elicitation section: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation, titled \"Model Context Protocol: Elicitation\".\n\n`{{MCP}}` is cited once in the draft, so retargeting the reference affects nothing else. The reference stays in the normative list, where it was; this PR does not change its categorization.\n\n## Disclosure (required by this repo's CONTRIBUTING.md)\n\nAn AI agent (Atlas, a Muse assistant from Meta) prepared this contribution on behalf of Cory Trimm (@ctrimm), who reviewed and approved the content of this specific contribution and authorized its publication.\n\n## Verification\n\n- Issue #132 is open, unassigned, with no linked PR (checked 2026-12-05).\n- The Elicitation definition was checked against the live MCP specification page for the 2025-11-25 version.\n- The draft front matter, including the edited reference block, parses as valid YAML.\n- The full draft builds clean with the change applied (`make draft-ietf-wimse-aims.txt`, kramdown-rfc 1.7.43 + xml2rfc): the Human in the Loop section renders the new Elicitation sentence, and the reference list renders [MCP] as \"Model Context Protocol: Elicitation\" with the 2025-11-25 Elicitation URL.",
+      "createdAt": "2026-12-06T04:43:46Z",
+      "updatedAt": "2026-12-06T04:43:46Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
+      "baseRefName": "main",
+      "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
+      "headRepository": "ctrimm/draft-ietf-wimse-aims",
+      "headRefName": "fix/132-mcp-elicitation-reference",
+      "headRefOid": "416c5af9fd95da2b14ca32f6a00a8526a1784278",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
