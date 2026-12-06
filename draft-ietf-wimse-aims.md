@@ -82,8 +82,8 @@ normative:
     title: FAPI 2.0 Security Profile
     target: https://openid.net/specs/fapi-security-profile-2_0-final.html
   MCP:
-    title: Model Context Protocol
-    target: https://modelcontextprotocol.io/specification
+    title: "Model Context Protocol: Elicitation"
+    target: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation
   SSF:
     title: OpenID Shared Signals Framework Specification 1.0
     target: https://openid.net/specs/openid-sharedsignals-framework-1_0-final.html
@@ -371,7 +371,7 @@ An OAuth authorization server MAY conclude that the level of access requested by
 
 Interactive agent frameworks may also solicit user confirmation directly during task execution (for example tool invocation approval or parameter confirmation). Such interactions do not by themselves constitute authorization and MUST be bound to a verifiable authorization grant issued by the authorization server. The agent SHOULD therefore translate user confirmation into an OAuth authorization event (e.g., step-up authorization via CIBA) before accessing protected resources.
 
-This model aligns with user-solicitation patterns such as those described by the Model Context Protocol ({{MCP}}), where an agent pauses execution and requests user confirmation before performing sensitive actions. The final authorization decision remains with the authorization server, and the agent MUST NOT treat local UI confirmation alone as sufficient authorization.
+This model aligns with user-solicitation patterns such as the Elicitation capability of the Model Context Protocol ({{MCP}}), in which a server requests additional information or confirmation from the user through the client during execution, for example before performing sensitive actions. The final authorization decision remains with the authorization server, and the agent MUST NOT treat local UI confirmation alone as sufficient authorization.
 
 **Note:** Additional specification or design work may be needed to define how out-of-band interactions with the User occur at different stages of execution. CIBA itself only accounts for client initiation, which doesn't map well to cases that envision the need for User confirmation to occur mid-execution.
 
