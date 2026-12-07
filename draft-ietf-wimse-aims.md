@@ -200,23 +200,20 @@ AIMS ensures that the right Agent has access to the right resources and tools at
 * **Agent Authentication and Authorization Policy:** The configuration and rules for each of the AIMS components.
 * **Agent Compliance:** Measurement of the state and functioning of the system against the stated policies.
 
-The components form a logical stack in which higher layers depend on guarantees provided by lower layers, as illustrated in {{fig-agent-identity-management-system}}.
+The Identifier, Credentials, Provisioning, Authentication, and Authorization components form a logical stack in which higher layers depend on guarantees provided by lower layers, as illustrated in {{fig-agent-identity-management-system}}. Policy, Monitoring, Observability and Remediation, and Compliance apply across all layers of the stack.
 
 ~~~aasvg
-+--------------+----------------------------------+-----------------+
-|    Policy    |     Monitoring, Observability    |    Compliance   |
-|              |          & Remediation           |                 |
-|              +----------------------------------+                 |
-|              |          Authorization           |                 |
-|              +----------------------------------+                 |
-|              |          Authentication          |                 |
-|              +----------------------------------+                 |
-|              |          Provisioning            |                 |
-|              +----------------------------------+                 |
-|              |           Credentials            |                 |
-|              +----------------------------------+                 |
-|              |           Identifier             |                 |
-+--------------+----------------------------------+-----------------+
++----------+------------------+----------------------+--------------+
+|          |                  |    Authorization     |              |
+|          |                  +----------------------+              |
+|          |   Monitoring,    |    Authentication    |              |
+|          |                  +----------------------+              |
+|  Policy  |  Observability   |     Provisioning     |  Compliance  |
+|          |                  +----------------------+              |
+|          |  & Remediation   |     Credentials      |              |
+|          |                  +----------------------+              |
+|          |                  |      Identifier      |              |
++----------+------------------+----------------------+--------------+
 ~~~
 {: #fig-agent-identity-management-system title="Agent Identity Management System"}
 
