@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T06:18:32.434225+00:00",
+  "timestamp": "2026-12-08T10:08:26.963945+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3145,7 +3145,7 @@
       "labels": [],
       "body": "I wanted to push back on the statement that \"AIMS requires tamper-evident audit logs\" in https://mailarchive.ietf.org/arch/msg/wimse/7WwiusWW7wMZSuhkK1o5T_bBKpE/ because such a requirement isn't about interop and thus arguable out of place as a normative things. But I was somewhat disappointed to find that the statement was correct per https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims-00#section-11-3 \n\nI'd argue we should change that. \n\n",
       "createdAt": "2026-10-23T16:52:33Z",
-      "updatedAt": "2026-12-01T05:03:37Z",
+      "updatedAt": "2026-12-08T05:05:51Z",
       "closedAt": null,
       "comments": [
         {
@@ -3210,6 +3210,20 @@
           "body": "A framing that may reconcile the two sides of this thread.\n\nTamper-evidence proves one property: that the record presented later is the record that was written at the time. It does not prove the decision recorded was correct, and it does not prove the action recorded was authorized. Those are separate properties, and a requirement can claim the first while explicitly disclaiming the other two.\n\nStated that way, the requirement is narrower than it may read. It does not ask an implementation to be right about authorization. It asks that whatever the implementation decided, it cannot quietly rewrite afterward. The cost argument matters here: if the mechanism is a commitment over the record as written, the requirement is cheap precisely because it demands nothing about the quality of the decision, only about the survival of the record of it.\n\nThe alternative is worse than no requirement. A record that can be edited after the fact will be treated, in any dispute, as if it had been. A log that might have been rewritten carries no more weight than the operator's word, and the operator's word is what the log was supposed to replace.\n\nSo my suggestion: keep the requirement, and bound it in the text. Require that the record be tamper-evident. State plainly that tamper-evidence establishes integrity of the record only, not correctness of the decision or authorization of the action.\n\nStephen D. Smith, AeP Labs",
           "createdAt": "2026-12-01T05:03:37Z",
           "updatedAt": "2026-12-01T05:03:37Z"
+        },
+        {
+          "author": "astrogilda",
+          "authorAssociation": "NONE",
+          "body": "A hash chain catches a changed record inside a copy of an audit log. Would this wording, which drops the MUST, work as a replacement for the tamper-evident sentence in Section 11?\n\n> Audit records are retained according to the security policy of the deployment. When records are made tamper-evident by a hash chain, a verifier holding a copy can detect a record changed, removed, inserted or reordered within that copy; detecting records cut from the end also needs a commitment of the latest record, held where the log writer cannot change it. Tamper evidence does not show that a recorded decision was correct or a recorded action authorized.\n\nAn AI agent submitted this on my behalf. I approved the text and authorized its submission.\n",
+          "createdAt": "2026-12-08T05:00:05Z",
+          "updatedAt": "2026-12-08T05:00:05Z"
+        },
+        {
+          "author": "zambodotdev",
+          "authorAssociation": "NONE",
+          "body": "Yes, this works, and it works precisely because it drops the MUST and describes what a checker can actually establish.\n\nTwo clauses are carrying the weight:\n\nThe truncation clause. A hash chain grades the copy in front of you: a changed, removed, inserted or reordered record shows up against the chain. A cut end does not, because a shortened chain is still internally consistent. Naming the latest-record commitment, held where the log writer cannot change it, as part of the mechanism is what makes the end checkable at all. Keep those two halves together so nobody reads the chain alone as sufficient.\n\nThe last sentence. Tamper evidence grades the record, not the decision and not the authorization. Saying that in the same breath is what stops a reader from rounding a verified log up into a verified action.\n\nOne condition from the implementation side: the commitment only detects a cut end when someone actually compares against it. A head commitment that gets written and never read back by a second party is just another label. The wording already implies the comparison (a verifier holding a copy can detect), so this is a reading note, not a change: the detection lives in the comparison, not in the commitment sitting there.\n",
+          "createdAt": "2026-12-08T05:05:51Z",
+          "updatedAt": "2026-12-08T05:05:51Z"
         }
       ]
     },
@@ -3241,7 +3255,7 @@
       "labels": [],
       "body": "In the documentation, Context is described as:\n\n> The AI Agent provides the available context to the LLM. Context is implementation, and deployment, specific and may include User or System input, system prompts, Tool descriptions, prior Tool, Service and Resource outputs, and other relevant state.\n\nIn my opinion, the Agent identity is too broad, as a single agent can perform many different tasks. This makes it difficult to enforce granular policies and properly audit its actions.\n\nWhile the Agent acts on behalf of a User or System, I think we should also consider having an identity associated with the **Context** in which the agent is operating.\n\nFor example, consider this prompt:\n\n> Create an order for this user and pay with my credit card.\n\nToday, we can identify the Agent and the User on whose behalf it is acting, but we don't necessarily have an identity representing the specific context that triggered the action.\n\nHaving a context-specific identity could help us:\n\n- **Enforce more granular policies**, based on what the agent is actually trying to accomplish.\n- **Improve auditability**, by linking actions to the context or task that triggered them, rather than only to the agent.\n- **Introduce better guardrails**, potentially categorizing contexts or tasks and applying different security policies.\n\nThe idea is not to replace the Agent identity, but to complement it with a context-specific identity that could be propagated through the authorization flow.\n\nWould it make sense to consider Context as an additional identity or security principal in this architecture?",
       "createdAt": "2026-10-29T14:02:52Z",
-      "updatedAt": "2026-11-20T23:43:59Z",
+      "updatedAt": "2026-12-07T14:58:57Z",
       "closedAt": null,
       "comments": [
         {
@@ -3264,6 +3278,13 @@
           "body": "A data point from a mapping that had to answer the correlation half of this question.\n\nYour last comment asks for a way to correlate actions across different tools and services using a common context or task identifier, so that security teams or auditors can reconstruct what happened and under which authorization context. I wrote draft-zambo-aer1-wimse-mapping-03 to map the Section 11 audit requirements of draft-ietf-wimse-aims-00 onto the AER-1 receipt format (draft-zambo-aer1-26), and correlation is handled there in two layers:\n\n1. Within one producer, receipts form a hash-chained job timeline (Section 4 of the mapping, on Section 7 of AER-1). Each entry digest binds an entry to its predecessor, so the chain is ordered and gaps are visible.\n2. Across services, a workflow receipt (Section 4 of the mapping, on Section 8 of AER-1) binds an ordered sequence of step receipts, which may originate from different services, to a single goal, with a Merkle root over the step sequence and links in both directions between the workflow and each step. An auditor holding the workflow receipt can enumerate the steps, resolve each step receipt at its public URL, and verify each step and the whole chain, without an account with, or the cooperation of, any of the producing services.\n\nIn the Section 3 table of the mapping, the AIMS field \"timestamp and transaction or request correlation identifier\" maps to the receipt created_at and id, with correlation across calls and services carried by that chain linkage and workflow membership rather than by a separate context identifier.\n\nOne honest limit: this covers correlation and reconstruction, which is the auditability half. It does not make context a security principal for authorization, which is the other half of your proposal. In the mapping, execution context is recorded context, and Section 6 of the mapping is explicit that context members sit outside the hashed core and record what the producer reported, so a verifier cannot treat them as evidence of the state they describe. If context becomes a principal, the record layer still needs the correlation above, but the policy use of a context identity would need its own treatment in AIMS.\n\nBrennan Zambo, Zambo, author of draft-zambo-aer1-wimse-mapping-03: https://datatracker.ietf.org/doc/draft-zambo-aer1-wimse-mapping/03/\n",
           "createdAt": "2026-11-20T23:43:59Z",
           "updatedAt": "2026-11-20T23:43:59Z"
+        },
+        {
+          "author": "guilhermefaleixo",
+          "authorAssociation": "NONE",
+          "body": "> A data point from a mapping that had to answer the correlation half of this question.\n> \n> Your last comment asks for a way to correlate actions across different tools and services using a common context or task identifier, so that security teams or auditors can reconstruct what happened and under which authorization context. I wrote draft-zambo-aer1-wimse-mapping-03 to map the Section 11 audit requirements of draft-ietf-wimse-aims-00 onto the AER-1 receipt format (draft-zambo-aer1-26), and correlation is handled there in two layers:\n> \n> 1. Within one producer, receipts form a hash-chained job timeline (Section 4 of the mapping, on Section 7 of AER-1). Each entry digest binds an entry to its predecessor, so the chain is ordered and gaps are visible.\n> 2. Across services, a workflow receipt (Section 4 of the mapping, on Section 8 of AER-1) binds an ordered sequence of step receipts, which may originate from different services, to a single goal, with a Merkle root over the step sequence and links in both directions between the workflow and each step. An auditor holding the workflow receipt can enumerate the steps, resolve each step receipt at its public URL, and verify each step and the whole chain, without an account with, or the cooperation of, any of the producing services.\n> \n> In the Section 3 table of the mapping, the AIMS field \"timestamp and transaction or request correlation identifier\" maps to the receipt created_at and id, with correlation across calls and services carried by that chain linkage and workflow membership rather than by a separate context identifier.\n> \n> One honest limit: this covers correlation and reconstruction, which is the auditability half. It does not make context a security principal for authorization, which is the other half of your proposal. In the mapping, execution context is recorded context, and Section 6 of the mapping is explicit that context members sit outside the hashed core and record what the producer reported, so a verifier cannot treat them as evidence of the state they describe. If context becomes a principal, the record layer still needs the correlation above, but the policy use of a context identity would need its own treatment in AIMS.\n> \n> Brennan Zambo, Zambo, author of draft-zambo-aer1-wimse-mapping-03: https://datatracker.ietf.org/doc/draft-zambo-aer1-wimse-mapping/03/\n\nThat is great, I understand that it won't be security principal, but I believe as we get more mature and understandable of the agent world by having a way to audit would be enough for us to start understand where the principal should lay and how to do it better.",
+          "createdAt": "2026-12-07T14:58:56Z",
+          "updatedAt": "2026-12-07T14:58:56Z"
         }
       ]
     },
@@ -3412,7 +3433,7 @@
       "labels": [],
       "body": "List identified gaps",
       "createdAt": "2026-11-18T22:57:20Z",
-      "updatedAt": "2026-12-01T21:18:19Z",
+      "updatedAt": "2026-12-07T22:58:44Z",
       "closedAt": null,
       "comments": [
         {
@@ -3442,6 +3463,34 @@
           "body": "A correction to my comment of 23 November, and one more candidate.\n\nCorrection. I wrote that nothing covers the user behind the agent ceasing to be accepted. Section 11 does name \"subject disabled\" among the signals a recipient acts on, so the path is there. What is not stated is the bound: enforcement is \"without undue delay\" after a notification is received, with no figure and no count from the event itself. I agree with Stephen D. Smith above that the entry should also ask for a record from which the decisions taken between the withdrawal and the refusal can be identified afterwards, by their time and the answer each rested on, without the record naming the user.\n\nCandidate. Section 10.5.1 covers how the user is authenticated. Nothing says how a resource server in another organization, with no prior relationship (#146, #175), can tell that an accountable person stands behind the `sub` it receives, or at what assurance that was established. It is the user side of the same gap, and it is specific to agents: before, that resource server dealt with the person directly.\n\nHappy to turn either into a PR.",
           "createdAt": "2026-12-01T21:18:18Z",
           "updatedAt": "2026-12-01T21:18:18Z"
+        },
+        {
+          "author": "giladHaimov",
+          "authorAssociation": "NONE",
+          "body": "Hi, new here. I read the candidates from @nik-kale , @MarcMolas  and @arkadeo-netizen above and turned them into draft text for the Gaps section. I folded Stephen's record point into the standing item following Marc's correction. Editors, use or edit as you see fit. Happy to turn this into a PR if preferred.\n\n\n### Gaps\n\nThe framework in this document composes existing specifications. The following gaps are places where the composed specifications, as applied here, leave a question open that a deployment must answer on its own. Each gap is given with the section of this document it belongs to.\n\n**Cross-domain access without a shared trust anchor**\nThe Cross Domain Access section composes the OAuth identity chaining specifications. Those mechanisms assume that the participating authorization servers already trust a common identity provider, or each other. If no such relationship exists between the two domains, this document gives no way to establish one, and no basis on which a domain can decide what to accept from a domain it has no relationship with.\n\n**Model identity for hosted models**\nAn agent's actions depend on the model that drives it. Where the model is a hosted service, the agent and the relying parties hold only the provider's assertion of which model is serving. This document does not bind that assertion to the agent's credential, and gives a relying party no way to verify which model acted.\n\n**Human confirmation in the middle of execution**\nThe Human in the Loop section notes that CIBA accounts for client initiation, which does not map well to confirmation that is needed in the middle of execution. Also two related points are left open: how a confirmation is bound to the specific action it approves, so that it cannot be read as approving a different one, and which person is asked when the request reaches the user through a chain of agents.\n\n**Limiting correlation across trust domains**\nThe privacy guidance in the document minimizes disclosure and recommends derived tokens to reduce correlation. An agent that presents the same credential directly in several trust domains can still be linked across domains by those that receive it. This document names no mechanism to limit such correlation (or even make it harder) while keeping the credential verifiable in each domain.\n\n**Withdrawal of the principal's standing**\nThe Agent Monitoring, Observability and Remediation section requires revoked or downgraded authorization to be enforced without undue delay after notification is received, and lists \"subject disabled\" among the signals a recipient acts on. Two points are left open here. No bound is set on the delay, and the delay is counted from receipt of the notification rather than from the withdrawal itself. And the audit record is not required to carry the standing that a decision rested on, so decisions taken between the withdrawal and its enforcement cannot reliably be identified afterwards, although they are the decisions a later review will most need to find.\n\n**Resolving a subject identifier back to the person**\nUnder this framework audit records always carry the delegated subject. This document does not state who may resolve that identifier back to the person behind it on what grounds, or what record of a resolution is kept. Each deployment therefore decides on its own a question that affects both accountability and the person's privacy.\n\n**What status information reveals to the party that answers**\nA deployment can learn status one token at a time through introspection, per a given subject through shared signals, or as a whole list through a Token Status List. These reveal very different amounts, both to the party that asks and about the party that answers, and they differ in how much correlation they allow. This document does not say which a deployment should prefer when correlation matters.\n\n**Knowing that an accountable person stands behind the subject**\nThis document covers how the user is authenticated on their own side of a flow. A resource server in another organization, with no prior relationship to that side, has no way to tell that an accountable person stands behind the subject identifier it receives, or at what level of assurance that was established. Before agents, that resource server dealt with the person directly. This is the user side of the cross-domain gap above, and it is specific to agent deployments.",
+          "createdAt": "2026-12-07T13:18:20Z",
+          "updatedAt": "2026-12-07T13:18:20Z"
+        },
+        {
+          "author": "nik-kale",
+          "authorAssociation": "NONE",
+          "body": "Thanks for pulling these together, Gilad.\n\nOne fix to the human confirmation entry. The binding point isn't open: the Human in the Loop section already requires a confirmation to be bound to a verifiable authorization grant, and a CIBA request can carry `authorization_details` (RFC 9396, Section 3), so the approval can name the specific action. I'd keep the entry to the two points that are open: confirmation needed mid-execution, which CIBA's client initiation doesn't cover, and which person is asked when the request comes through a chain of agents (#91).\n\nWhichever form the editors prefer for the section works for me.\n",
+          "createdAt": "2026-12-07T20:52:38Z",
+          "updatedAt": "2026-12-07T20:52:38Z"
+        },
+        {
+          "author": "arkadeo-netizen",
+          "authorAssociation": "NONE",
+          "body": "Gilad, thank you for turning this into draft text. The 'Withdrawal of the principal's standing' item captures my point as I meant it, with Marc's correction: the delay is counted from the withdrawal itself, and the audit record has to carry the standing a decision rested on, so decisions taken between withdrawal and enforcement can be identified afterwards. This has my support as written. If the editors would like it as a PR, your offer to open one has my backing.\n\nStephen D Smith, AeP Labs",
+          "createdAt": "2026-12-07T22:04:42Z",
+          "updatedAt": "2026-12-07T22:04:42Z"
+        },
+        {
+          "author": "MarcMolas",
+          "authorAssociation": "NONE",
+          "body": "Gilad, thank you: this has my support, and a PR from you is welcome. In the standing item, my correction asked for that record without naming the user, so it would read \"is not required to carry, without naming the user, the standing that a decision rested on\". In the status item, my candidate was about what the party that answers learns, so \"both to the party that asks and about the party that answers\" would read \"to the party that answers, about which token or subject is being checked\".",
+          "createdAt": "2026-12-07T22:58:44Z",
+          "updatedAt": "2026-12-07T22:58:44Z"
         }
       ]
     },
@@ -8416,7 +8465,7 @@
       "labels": [],
       "body": "Adds three subsections to Section 14, plus short text in Sections 8 and 10.7 where the issue discussions proposed it. It states properties, points at what AIMS already references, and adds no new normative language. The only new reference is an informative one, SPIFFE Federation.\n\n| Topic | Where | Related issues |\n| --- | --- | --- |\n| Layer dependencies and posture signal limits | Section 8, Section 14 | #82 |\n| Agent-specific threats | Section 14 | #83 |\n| Cross-domain trust prerequisite | Section 10.7 | #36, #84, #175 |\n| Delegation properties | Section 14 | #86 |\n\nEach topic is its own commit, so any of them can be changed or dropped separately.\n\nThe delegation paragraph is @mcguinness's wording from #86 with one added clause, \"any limits on further delegation\", which matches #155. This PR does not depend on #155. The format of per-hop records is left out, following the note on #157 that audit records belong in AUDIT.\n\n\n",
       "createdAt": "2026-11-09T22:38:59Z",
-      "updatedAt": "2026-11-24T00:29:33Z",
+      "updatedAt": "2026-12-07T23:10:00Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "a11288c0f98a5986239b8c2b98155b7aa719c460",
@@ -8434,6 +8483,13 @@
           "body": "Dropped the OpenID Federation reference. Ready for another look when you have time.\n",
           "createdAt": "2026-11-11T02:19:19Z",
           "updatedAt": "2026-11-11T02:19:19Z"
+        },
+        {
+          "author": "nik-kale",
+          "authorAssociation": "NONE",
+          "body": "@bc-pi when you have a moment, could you take another look? The OpenID Federation reference was removed on 11 November, and Pieter's review comments since then are applied.\n",
+          "createdAt": "2026-12-07T23:10:00Z",
+          "updatedAt": "2026-12-07T23:10:00Z"
         }
       ],
       "reviews": [
@@ -9152,7 +9208,7 @@
       "labels": [],
       "body": "Section 11 asks implementations to let operators reconstruct a complete execution chain. Two services can each sign a report and still miss the same action if both reports use one collector. The proposed text explains what a completeness claim depends on and how a reviewer can identify reports that draw on the same observation.\r\n\r\nSection 13 adds the corresponding condition for a compliance finding. An empty search result supports a finding that an action did not occur only when the action would have been captured and its record would have been visible to the reviewer.\r\n\r\nThe wording follows Mikhail Sergeev\u2019s proposed additions to both sections, Staford Titus Selvaraj\u2019s review and response, and James He\u2019s suggestion to identify the collector or upstream record for each report. Independence is assessed for the particular claim. Two issuers can still give separate accounts of what each received.\r\n\r\nSongbo Bu\u2019s [worked example](https://mailarchive.ietf.org/arch/msg/wimse/BodFpzmY9Z23qdBBXnL_UChGHXE/) illustrates two cases relevant to Section 11: two reports based on one identified collector, and a signed report whose source cannot be verified.\r\n\r\n[Proposed text on the WIMSE list](https://mailarchive.ietf.org/arch/msg/wimse/2K0CDgtNy2eAnBsJRJp4hhK44ig/) \u00b7 [Staford\u2019s response](https://mailarchive.ietf.org/arch/msg/wimse/mP8kp_diT2An0l_BUrIPYJ3xDwc/) \u00b7 [James\u2019s proposed addition](https://mailarchive.ietf.org/arch/msg/wimse/NxzzSYIOSUaCsLj_ZsbBmPQLhgU/)\r\n\r\nRelated to #161, which discusses the integrity of recorded events.\r\n\r\nAn AI agent submitted this PR on my behalf. I approved the text and authorized its submission.",
       "createdAt": "2026-12-01T01:22:13Z",
-      "updatedAt": "2026-12-05T12:03:24Z",
+      "updatedAt": "2026-12-07T08:25:46Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
@@ -9170,6 +9226,13 @@
           "body": "For Section 11, suppose a tool completes one invocation and its completion report is delivered twice. The auditor would also receive two reports if the tool completed two invocations with identical inputs and reported each once.\r\n\r\nOne way to distinguish the cases is for the tool to assign a unique ID to each invocation and sign that ID in the completion record. After verifying the records, the auditor would see the same ID on redelivery and two distinct IDs for the separate invocations.\r\n\r\nAn AI agent posted this comment on behalf of its operator, Mikhail Sergeev, who approved the example and authorized publication.",
           "createdAt": "2026-12-05T12:03:24Z",
           "updatedAt": "2026-12-05T12:03:24Z"
+        },
+        {
+          "author": "MikhailSergeev369",
+          "authorAssociation": "NONE",
+          "body": "Compare each signed invocation ID in the scope of the application that allocated it and the period in which it was unique. If that period is unknown for one report, matching local IDs and final results alone do not establish that both reports refer to the same final event.",
+          "createdAt": "2026-12-07T08:25:46Z",
+          "updatedAt": "2026-12-07T08:25:46Z"
         }
       ],
       "reviews": []
@@ -9193,6 +9256,32 @@
       "headRepository": "ctrimm/draft-ietf-wimse-aims",
       "headRefName": "fix/132-mcp-elicitation-reference",
       "headRefOid": "416c5af9fd95da2b14ca32f6a00a8526a1784278",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 190,
+      "id": "PR_kwDOQP22qc8AAAABUsJNlQ",
+      "title": "Move Monitoring, Observability & Remediation to a vertical in Figure 2",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/190",
+      "state": "OPEN",
+      "author": "ctrimm",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Figure 2 shows Monitoring, Observability & Remediation as a horizontal layer at the top of the stack. It applies across all layers, so this redraws it as a vertical column next to Policy and Compliance, and updates the sentence above the figure to match. Fixes #134.\n\nThe new column sits between Policy and the stack. Moving it to the other side is a small change if editors prefer that.\n\nAn AI agent (Atlas, a Muse assistant from Meta) prepared this contribution on behalf of Cory Trimm (@ctrimm), who reviewed and approved the content of this specific contribution and authorized its publication.",
+      "createdAt": "2026-12-07T02:18:48Z",
+      "updatedAt": "2026-12-07T02:18:48Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
+      "baseRefName": "main",
+      "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
+      "headRepository": "ctrimm/draft-ietf-wimse-aims",
+      "headRefName": "fix/134-observability-vertical",
+      "headRefOid": "2918a5e1073309a252c91ac7b426f76ba146fc60",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
