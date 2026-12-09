@@ -432,6 +432,28 @@ A claim that an execution chain is complete depends on which actions and paths t
 
 Audit records should identify the collector or upstream record from which each report was derived. When two reports derive a claim from the same capture, they do not provide independent observations for that claim. If the relevant sources are unknown, independent acquisition remains unestablished.
 
+For example, a tool may complete one invocation and deliver its completion
+report twice, or complete two invocations with identical inputs and report
+each once. Assume one immutable final event per invocation and a stable
+local invocation ID, unique within its allocating application and allocation
+period. Also assume authenticated origin evidence binding each report's
+protected invocation ID, final-event reference, and result to that
+application and, where known, that period.
+
+Compare each signed invocation ID in the scope of the application that
+allocated it and the period in which it was unique. A signing key change or
+forwarding reporter does not by itself identify a new invocation. Matching
+local IDs in different applications or allocation periods identify distinct
+invocation references. Incompatible protected results for the same
+identified final event establish conflicting claims.
+
+If that period is unknown for one report, matching local IDs and final
+results alone do not establish that both reports refer to the same final
+event. Both results can be "ok" while that correspondence remains
+unresolved. This example compares references and claims in the available
+reports; it does not establish actual execution, independent acquisition, or
+capture completeness.
+
 # Agent Authentication and Authorization Policy {#agent_auhtentication_and_authorization_policy}
 The configuration and runtime parameters for Agent Identifiers {{agent_identifiers}}, Agent Credentials {{agent_credentials}}, Agent Credential Provisioning {{agent_credential_provisioning}}, Agent Authentication {{agent_authentication}}, Agent Authorization {{agent_authorization}} and Agent Monitoring, Observability and Remediation {{agent_monitoring_and_remediation}} collectively constitute the authentication and authorization policy within which the Agent operates within an AIMS implementation.
 
