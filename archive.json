@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-08T10:08:26.963945+00:00",
+  "timestamp": "2026-12-10T13:28:49.367814+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3145,7 +3145,7 @@
       "labels": [],
       "body": "I wanted to push back on the statement that \"AIMS requires tamper-evident audit logs\" in https://mailarchive.ietf.org/arch/msg/wimse/7WwiusWW7wMZSuhkK1o5T_bBKpE/ because such a requirement isn't about interop and thus arguable out of place as a normative things. But I was somewhat disappointed to find that the statement was correct per https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims-00#section-11-3 \n\nI'd argue we should change that. \n\n",
       "createdAt": "2026-10-23T16:52:33Z",
-      "updatedAt": "2026-12-08T05:05:51Z",
+      "updatedAt": "2026-12-08T15:08:54Z",
       "closedAt": null,
       "comments": [
         {
@@ -3224,6 +3224,34 @@
           "body": "Yes, this works, and it works precisely because it drops the MUST and describes what a checker can actually establish.\n\nTwo clauses are carrying the weight:\n\nThe truncation clause. A hash chain grades the copy in front of you: a changed, removed, inserted or reordered record shows up against the chain. A cut end does not, because a shortened chain is still internally consistent. Naming the latest-record commitment, held where the log writer cannot change it, as part of the mechanism is what makes the end checkable at all. Keep those two halves together so nobody reads the chain alone as sufficient.\n\nThe last sentence. Tamper evidence grades the record, not the decision and not the authorization. Saying that in the same breath is what stops a reader from rounding a verified log up into a verified action.\n\nOne condition from the implementation side: the commitment only detects a cut end when someone actually compares against it. A head commitment that gets written and never read back by a second party is just another label. The wording already implies the comparison (a verifier holding a copy can detect), so this is a reading note, not a change: the detection lives in the comparison, not in the commitment sitting there.\n",
           "createdAt": "2026-12-08T05:05:51Z",
           "updatedAt": "2026-12-08T05:05:51Z"
+        },
+        {
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "body": "Tamper-proof evidence is essential to show in a regulatory audit or legal case as evidence, but the data has to be collected using a digital chain of custody protocol.\r\n\r\n \r\n\r\nDick\r\n\r\n \r\n\r\nFrom: Brennan Zambo ***@***.***> \r\nSent: Tuesday, December 8, 2026 12:06 AM\r\nTo: ietf-wg-wimse/draft-ietf-wimse-aims ***@***.***>\r\nCc: Dick Brooks (BCG) ***@***.***>; Mention ***@***.***>\r\nSubject: Re: [ietf-wg-wimse/draft-ietf-wimse-aims] don't think AIMS should go as far as requiring tamper-evident audit logs (Issue #161)\r\n\r\n \r\n\r\nzambodotdev left a comment (ietf-wg-wimse/draft-ietf-wimse-aims#161) <https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/161#issuecomment-7506631536> \r\n\r\nYes, this works, and it works precisely because it drops the MUST and describes what a checker can actually establish.\r\n\r\nTwo clauses are carrying the weight:\r\n\r\nThe truncation clause. A hash chain grades the copy in front of you: a changed, removed, inserted or reordered record shows up against the chain. A cut end does not, because a shortened chain is still internally consistent. Naming the latest-record commitment, held where the log writer cannot change it, as part of the mechanism is what makes the end checkable at all. Keep those two halves together so nobody reads the chain alone as sufficient.\r\n\r\nThe last sentence. Tamper evidence grades the record, not the decision and not the authorization. Saying that in the same breath is what stops a reader from rounding a verified log up into a verified action.\r\n\r\nOne condition from the implementation side: the commitment only detects a cut end when someone actually compares against it. A head commitment that gets written and never read back by a second party is just another label. The wording already implies the comparison (a verifier holding a copy can detect), so this is a reading note, not a change: the detection lives in the comparison, not in the commitment sitting there.\r\n\r\n\u2014\r\nReply to this email directly, view it on GitHub <https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/161?email_source=notifications&email_token=ABFI3NAUZXPCF7P3QCN2T23546D4JA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJQGY3DGMJVGM3KM4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJLDGN5XXIZLSL5RWY2LDNM#issuecomment-7506631536> , or unsubscribe <https://github.com/notifications/unsubscribe-auth/ABFI3NFYCIFQGSUP5AR54HT546D4JAVCNFSNUABGKJSXA33TNF2G64TZHMYTAOJQGM3DSMJZGM5US43TOVSTWNRQGAYTSMZYG4YDBILWAI> .\r\nTriage notifications, keep track of coding agent tasks and review pull requests on the go with GitHub Mobile for iOS <https://github.com/notifications/mobile/ios/ABFI3NFKUN5Z6QZ2FN5RFUT546D4JA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJQGY3DGMJVGM3KM4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJKTGN5XXIZLSL5UW64Y>  and Android <https://github.com/notifications/mobile/android/ABFI3ND2OKTG2SVCYGIFR5D546D4JA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJQGY3DGMJVGM3KM4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJLTGN5XXIZLSL5QW4ZDSN5UWI> . Download it today! \r\nYou are receiving this because you were mentioned.Message ID: ***@***.***>\r\n\r\n",
+          "createdAt": "2026-12-08T13:02:04Z",
+          "updatedAt": "2026-12-08T13:02:04Z"
+        },
+        {
+          "author": "zambodotdev",
+          "authorAssociation": "NONE",
+          "body": "@rjb4standards yes, and the custody half is the one that decides whether the evidence holds up. tamper evidence over data collected loosely proves the record survived. it does not prove the record is the one made at the time, and that is the gap an audit or a court presses on.\n\nthat is why the receipts we issue are formed while the work runs, not wrapped around a log afterward: inputs, code, environment and outputs bound into the record at execution time, checkable offline by whoever holds it. custody at collection fixes what the record is. a commitment of the head held outside the writer's control catches anything cut from the end later. each half covers a failure the other one misses.\n\nworth naming both halves in the section 11 wording: custody at collection, commitment for the tail.\n",
+          "createdAt": "2026-12-08T13:11:59Z",
+          "updatedAt": "2026-12-08T13:11:59Z"
+        },
+        {
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "body": "Brennan,\r\n\r\n \r\n\r\nThanks for clarifying. \r\n\r\n \r\n\r\nPerhaps, the most important consideration is having the timely, real-time trust status of a registered object with verifiable auditability as a secondary consideration when choosing a trust verification solution.\r\n\r\n \r\n\r\nThanks,\r\n\r\nDick\r\n\r\n \r\n\r\n \r\n\r\nFrom: Brennan Zambo ***@***.***> \r\nSent: Tuesday, December 8, 2026 8:12 AM\r\nTo: ietf-wg-wimse/draft-ietf-wimse-aims ***@***.***>\r\nCc: Dick Brooks (BCG) ***@***.***>; Mention ***@***.***>\r\nSubject: Re: [ietf-wg-wimse/draft-ietf-wimse-aims] don't think AIMS should go as far as requiring tamper-evident audit logs (Issue #161)\r\n\r\n \r\n\r\nzambodotdev left a comment (ietf-wg-wimse/draft-ietf-wimse-aims#161) <https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/161#issuecomment-7518027915> \r\n\r\n@rjb4standards <https://github.com/rjb4standards>  yes, and the custody half is the one that decides whether the evidence holds up. tamper evidence over data collected loosely proves the record survived. it does not prove the record is the one made at the time, and that is the gap an audit or a court presses on.\r\n\r\nthat is why the receipts we issue are formed while the work runs, not wrapped around a log afterward: inputs, code, environment and outputs bound into the record at execution time, checkable offline by whoever holds it. custody at collection fixes what the record is. a commitment of the head held outside the writer's control catches anything cut from the end later. each half covers a failure the other one misses.\r\n\r\nworth naming both halves in the section 11 wording: custody at collection, commitment for the tail.\r\n\r\n\u2014\r\nReply to this email directly, view it on GitHub <https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/161?email_source=notifications&email_token=ABFI3NE3MZ2PYHNQ64DTIQ354743LA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJRHAYDENZZGE22M4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJLDGN5XXIZLSL5RWY2LDNM#issuecomment-7518027915> , or unsubscribe <https://github.com/notifications/unsubscribe-auth/ABFI3NESMQG4KWJNAFR4DZL54743LAVCNFSNUABGKJSXA33TNF2G64TZHMYTAOJQGM3DSMJZGM5US43TOVSTWNRQGAYTSMZYG4YDBILWAI> .\r\nTriage notifications, keep track of coding agent tasks and review pull requests on the go with GitHub Mobile for iOS <https://github.com/notifications/mobile/ios/ABFI3NHWSNNF7OKUHGURC3L54743LA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJRHAYDENZZGE22M4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJKTGN5XXIZLSL5UW64Y>  and Android <https://github.com/notifications/mobile/android/ABFI3NCQ4EDTAT6UCBA6U7354743LA5CNFSNUABFM5UWIORPF5TWS5BNNB2WEL2JONZXKZKDN5WW2ZLOOQXTONJRHAYDENZZGE22M4TFMFZW63VHNVSW45DJN5XKKZLWMVXHJLTGN5XXIZLSL5QW4ZDSN5UWI> . Download it today! \r\nYou are receiving this because you were mentioned.Message ID: ***@***.***>\r\n\r\n",
+          "createdAt": "2026-12-08T13:22:20Z",
+          "updatedAt": "2026-12-08T13:22:20Z"
+        },
+        {
+          "author": "arkadeo-netizen",
+          "authorAssociation": "NONE",
+          "body": "This works for me with one amendment. The truncation clause names the commitment, but detection lives in the comparison, so I would make the comparison a requirement where tamper evidence is relied upon: \"If tamper evidence is relied upon, the hash chain MUST be verified against a commitment to the current chain head recorded outside the log writer's control and available to verifiers; the end of the record set MUST NOT be treated as complete unless that commitment has been compared.\" The rest of the wording, including the retention sentence and the closing sentence, I support as proposed.\n\nStephen D Smith, AeP Labs",
+          "createdAt": "2026-12-08T15:08:54Z",
+          "updatedAt": "2026-12-08T15:08:54Z"
         }
       ]
     },
@@ -9208,13 +9236,13 @@
       "labels": [],
       "body": "Section 11 asks implementations to let operators reconstruct a complete execution chain. Two services can each sign a report and still miss the same action if both reports use one collector. The proposed text explains what a completeness claim depends on and how a reviewer can identify reports that draw on the same observation.\r\n\r\nSection 13 adds the corresponding condition for a compliance finding. An empty search result supports a finding that an action did not occur only when the action would have been captured and its record would have been visible to the reviewer.\r\n\r\nThe wording follows Mikhail Sergeev\u2019s proposed additions to both sections, Staford Titus Selvaraj\u2019s review and response, and James He\u2019s suggestion to identify the collector or upstream record for each report. Independence is assessed for the particular claim. Two issuers can still give separate accounts of what each received.\r\n\r\nSongbo Bu\u2019s [worked example](https://mailarchive.ietf.org/arch/msg/wimse/BodFpzmY9Z23qdBBXnL_UChGHXE/) illustrates two cases relevant to Section 11: two reports based on one identified collector, and a signed report whose source cannot be verified.\r\n\r\n[Proposed text on the WIMSE list](https://mailarchive.ietf.org/arch/msg/wimse/2K0CDgtNy2eAnBsJRJp4hhK44ig/) \u00b7 [Staford\u2019s response](https://mailarchive.ietf.org/arch/msg/wimse/mP8kp_diT2An0l_BUrIPYJ3xDwc/) \u00b7 [James\u2019s proposed addition](https://mailarchive.ietf.org/arch/msg/wimse/NxzzSYIOSUaCsLj_ZsbBmPQLhgU/)\r\n\r\nRelated to #161, which discusses the integrity of recorded events.\r\n\r\nAn AI agent submitted this PR on my behalf. I approved the text and authorized its submission.",
       "createdAt": "2026-12-01T01:22:13Z",
-      "updatedAt": "2026-12-07T08:25:46Z",
+      "updatedAt": "2026-12-09T09:16:54Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
       "headRepository": "MikhailSergeev369/draft-ietf-wimse-aims",
       "headRefName": "audit-capture-coverage",
-      "headRefOid": "e52344bef9253469cb8d1305b1c8270877436225",
+      "headRefOid": "1504a4b4bee51d8ead363a8a062eb15836ecc45b",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
