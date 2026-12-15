@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T12:05:28.642967+00:00",
+  "timestamp": "2026-12-15T18:45:26.566065+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3267,7 +3267,7 @@
       "labels": [],
       "body": "Section 10.7 says a user confirmation, \"for example tool invocation approval or parameter confirmation\", \"MUST be bound to a verifiable authorization grant issued by the authorization server\", and that the agent SHOULD turn the confirmation into an OAuth authorization event before it accesses protected resources.\n\nThe section does not explain whether this binding preserves the confirmed operation and authorization-relevant parameters through access-token issuance and resource-server enforcement. Suppose a user confirms \"transfer 20 to account A\". If the resulting access token conveys only a broad transfer scope, and no additional control preserves the confirmed amount and recipient, the resource server may accept a different transfer.\n\nSection 10.5 already names this risk for tokens passed between services: a token reused \"to invoke a new transaction with different parameters (e.g. increase the transaction amount ...)\". The same reasoning applies to the authorization that a confirmation produces.\n\nThe authorization server and resource server need a shared interpretation of the confirmed constraints. Otherwise obtaining confirmation does not establish which later requests it authorizes.\n\nSuggested addition, after the \"MUST be bound\" sentence:\n\n> Where user confirmation is specific to an operation, the authorization server SHOULD preserve the confirmed operation and authorization-relevant parameter constraints in the resulting authorization and make those constraints available to the resource server. {{RFC9396}} provides one mechanism through `authorization_details`, conveyed in an access token or a token introspection response. The resource server SHOULD enforce those constraints when processing the request.\n\nThis would add RFC 9396 to the references; the draft does not currently cite it. #154 proposes RAR metadata for discovery in Section 10.10. This issue is about what the Section 10.7 binding preserves, and the two would share the reference.\n\n",
       "createdAt": "2026-10-23T23:02:24Z",
-      "updatedAt": "2026-12-11T03:04:48Z",
+      "updatedAt": "2026-12-15T14:12:36Z",
       "closedAt": null,
       "comments": [
         {
@@ -3276,6 +3276,27 @@
           "body": "The published [T4 results](https://github.com/suirindo/agent-role-contracts/blob/873b4104a95e443ba22367cf8378deb7dcbe6cfd/experiments/external-evaluation/acs-conformance/observed-result.json) provide a concrete example of why binding a confirmation to a declaration does not, by itself, establish what a resource server will enforce.\n\nIn this maintainer-run ARC 1.0.1 fixture, reusing an earlier review/approval binding after changing the bundle, task, or action declaration produced `G1_SUBJECT_MISMATCH` in all three cases. When only a fictional external tool definition changed, the declarations and subject digest remained unchanged: the check passed, explicitly classified as `EXPECTED_MISS`.\n\nThe latter is a stated boundary of the check, not evidence of successful authorization. Every case records `execution_authorized: false`. The fixture performs offline declaration checks; it does not test an OAuth grant, resource-server enforcement, or a real tool invocation.\n\nThis supports the distinction in #162: preserving the confirmed operation and parameter constraints in an authorization is one requirement; having the resource server check the actual request against them is another. A successful declaration-binding check should not be treated as evidence that both occurred.\n\nAI disclosure: ChatGPT, an AI assistant, drafted this comment on behalf of Netsujo\u682a\u5f0f\u4f1a\u793e\u3000\u4ee3\u8868\u53d6\u7de0\u5f79\u3000\u98ef\u7530\u53cb\u5e83. Human operator \u98ef\u7530\u53cb\u5e83 reviewed and approved this specific comment and authorized its publication.\n\nNetsujo\u682a\u5f0f\u4f1a\u793e\u3000\u4ee3\u8868\u53d6\u7de0\u5f79\u3000\u98ef\u7530\u53cb\u5e83",
           "createdAt": "2026-12-11T03:04:48Z",
           "updatedAt": "2026-12-11T03:04:48Z"
+        },
+        {
+          "author": "msaleme",
+          "authorAssociation": "NONE",
+          "body": "Thanks, Tomohiro. The EXPECTED_MISS case is the useful one for this issue. The tool definition changed, the declarations and subject digest did not, and the binding check passed. A confirmation bound only to what the agent declared cannot tell the resource server that the request it receives is the operation the user confirmed.\n\nThat is the gap the suggested text addresses: the authorization carries the confirmed operation and parameters, and the resource server checks the actual request against them. Whether the confirmed operation should also identify the tool definition it was confirmed against is a further question, which I'd leave out of this issue unless the editors want it.\n",
+          "createdAt": "2026-12-13T15:50:25Z",
+          "updatedAt": "2026-12-13T15:50:25Z"
+        },
+        {
+          "author": "sftimeless",
+          "authorAssociation": "NONE",
+          "body": "hanks @msaleme and @suirindo. I'd support the proposed addition to Section 10.7.\n\nI'm Christian, founder of Keel. We implement authorization and enforcement in front of MCP servers.\n\nOne implementation observation that may be helpful here.\n\nConsider a user confirming the removal of a particular member from a particular team. Preserving the tool name and the member's identity would still leave room for the operation to be applied to a different team. The target is part of what the user confirmed.\n\nIn our implementation, we bind the reviewed request to its arguments and target, check the accepted tool input schema against the last observed schema, and validate the arguments at enforcement time. A previously granted approval cannot resolve a tool-contract integrity hold.\n\nThere are two boundaries worth making explicit.\n- These checks establish what matched at our enforcement point. They cannot establish that a downstream resource server independently enforced the same constraints.\n- An unchanged input schema can still conceal a change in the tool's behavior.\nThat's why I think the proposed language about preserving authorization-relevant constraints and making them available to the resource server is useful, even independently of how implementations handle tool-definition continuity.\n\nI'd be comfortable keeping that latter question separate, as suggested.\n\n_AI assistance: Claude and ChatGPT helped me review the discussion and prepare this contribution._",
+          "createdAt": "2026-12-15T08:35:47Z",
+          "updatedAt": "2026-12-15T08:35:47Z"
+        },
+        {
+          "author": "msaleme",
+          "authorAssociation": "NONE",
+          "body": "Thanks, Christian. The team example is a gap in my wording: the target is part of what the user confirmed, and it isn't always a parameter. I'd amend the suggested text to \"the confirmed operation, its target, and authorization-relevant parameter constraints\".\n\nYour first boundary is the same one the issue turns on: matching at an enforcement point in front of the server does not show that the resource server enforced it.\n",
+          "createdAt": "2026-12-15T14:12:36Z",
+          "updatedAt": "2026-12-15T14:12:36Z"
         }
       ]
     },
@@ -3608,6 +3629,22 @@
           "updatedAt": "2026-12-01T06:11:19Z"
         }
       ]
+    },
+    {
+      "number": 191,
+      "id": "I_kwDOQP22qc8AAAABojiEXA",
+      "title": "Security considerations for unavailable or stale posture and risk signals",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/191",
+      "state": "OPEN",
+      "author": "srijaallam",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "While reviewing Section 11, I noticed that the document covers how participants should respond when they receive a risk or revocation signal. However, what happens when these signals are no longer available or the posture information becomes stale?\n\nFor example, an agent may still have a valid credential and an active session, but the relying party may no longer be receiving security updates due to a network issue or a failure in the monitoring system. In this case, the agent could continue operating based on an outdated authorization decision.\n\nWould it make sense to include some guidance on how deployments should handle these scenarios?\n\nOne suggestion would be to allow deployments to define an acceptable freshness threshold for security signals and re-evaluate authorization when that threshold is exceeded. Depending on the risk and local policy, this could result in reduced privileges or temporary suspension of access until the security context can be re-established.\n\nI think this would complement the existing continuous access evaluation and remediation guidance in Section 11 without introducing any additional protocol requirements.",
+      "createdAt": "2026-12-15T02:40:11Z",
+      "updatedAt": "2026-12-15T02:40:11Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
