@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T18:45:26.566065+00:00",
+  "timestamp": "2026-12-17T04:57:53.325994+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3267,7 +3267,7 @@
       "labels": [],
       "body": "Section 10.7 says a user confirmation, \"for example tool invocation approval or parameter confirmation\", \"MUST be bound to a verifiable authorization grant issued by the authorization server\", and that the agent SHOULD turn the confirmation into an OAuth authorization event before it accesses protected resources.\n\nThe section does not explain whether this binding preserves the confirmed operation and authorization-relevant parameters through access-token issuance and resource-server enforcement. Suppose a user confirms \"transfer 20 to account A\". If the resulting access token conveys only a broad transfer scope, and no additional control preserves the confirmed amount and recipient, the resource server may accept a different transfer.\n\nSection 10.5 already names this risk for tokens passed between services: a token reused \"to invoke a new transaction with different parameters (e.g. increase the transaction amount ...)\". The same reasoning applies to the authorization that a confirmation produces.\n\nThe authorization server and resource server need a shared interpretation of the confirmed constraints. Otherwise obtaining confirmation does not establish which later requests it authorizes.\n\nSuggested addition, after the \"MUST be bound\" sentence:\n\n> Where user confirmation is specific to an operation, the authorization server SHOULD preserve the confirmed operation and authorization-relevant parameter constraints in the resulting authorization and make those constraints available to the resource server. {{RFC9396}} provides one mechanism through `authorization_details`, conveyed in an access token or a token introspection response. The resource server SHOULD enforce those constraints when processing the request.\n\nThis would add RFC 9396 to the references; the draft does not currently cite it. #154 proposes RAR metadata for discovery in Section 10.10. This issue is about what the Section 10.7 binding preserves, and the two would share the reference.\n\n",
       "createdAt": "2026-10-23T23:02:24Z",
-      "updatedAt": "2026-12-15T14:12:36Z",
+      "updatedAt": "2026-12-16T06:21:09Z",
       "closedAt": null,
       "comments": [
         {
@@ -3287,9 +3287,9 @@
         {
           "author": "sftimeless",
           "authorAssociation": "NONE",
-          "body": "hanks @msaleme and @suirindo. I'd support the proposed addition to Section 10.7.\n\nI'm Christian, founder of Keel. We implement authorization and enforcement in front of MCP servers.\n\nOne implementation observation that may be helpful here.\n\nConsider a user confirming the removal of a particular member from a particular team. Preserving the tool name and the member's identity would still leave room for the operation to be applied to a different team. The target is part of what the user confirmed.\n\nIn our implementation, we bind the reviewed request to its arguments and target, check the accepted tool input schema against the last observed schema, and validate the arguments at enforcement time. A previously granted approval cannot resolve a tool-contract integrity hold.\n\nThere are two boundaries worth making explicit.\n- These checks establish what matched at our enforcement point. They cannot establish that a downstream resource server independently enforced the same constraints.\n- An unchanged input schema can still conceal a change in the tool's behavior.\nThat's why I think the proposed language about preserving authorization-relevant constraints and making them available to the resource server is useful, even independently of how implementations handle tool-definition continuity.\n\nI'd be comfortable keeping that latter question separate, as suggested.\n\n_AI assistance: Claude and ChatGPT helped me review the discussion and prepare this contribution._",
+          "body": "Thanks @msaleme and @suirindo. I'd support the proposed addition to Section 10.7.\n\nI'm Christian, founder of Keel. We implement authorization and enforcement in front of MCP servers.\n\nOne implementation observation that may be helpful here.\n\nConsider a user confirming the removal of a particular member from a particular team. Preserving the tool name and the member's identity would still leave room for the operation to be applied to a different team. The target is part of what the user confirmed.\n\nIn our implementation, we bind the reviewed request to its arguments and target, check the accepted tool input schema against the last observed schema, and validate the arguments at enforcement time. A previously granted approval cannot resolve a tool-contract integrity hold.\n\nThere are two boundaries worth making explicit.\n- These checks establish what matched at our enforcement point. They cannot establish that a downstream resource server independently enforced the same constraints.\n- An unchanged input schema can still conceal a change in the tool's behavior.\nThat's why I think the proposed language about preserving authorization-relevant constraints and making them available to the resource server is useful, even independently of how implementations handle tool-definition continuity.\n\nI'd be comfortable keeping that latter question separate, as suggested.\n\n_AI assistance: Claude and ChatGPT helped me review the discussion and prepare this contribution._",
           "createdAt": "2026-12-15T08:35:47Z",
-          "updatedAt": "2026-12-15T08:35:47Z"
+          "updatedAt": "2026-12-16T06:20:57Z"
         },
         {
           "author": "msaleme",
@@ -3297,6 +3297,13 @@
           "body": "Thanks, Christian. The team example is a gap in my wording: the target is part of what the user confirmed, and it isn't always a parameter. I'd amend the suggested text to \"the confirmed operation, its target, and authorization-relevant parameter constraints\".\n\nYour first boundary is the same one the issue turns on: matching at an enforcement point in front of the server does not show that the resource server enforced it.\n",
           "createdAt": "2026-12-15T14:12:36Z",
           "updatedAt": "2026-12-15T14:12:36Z"
+        },
+        {
+          "author": "sftimeless",
+          "authorAssociation": "NONE",
+          "body": "Thanks @msaleme, the amended text reads right to me.",
+          "createdAt": "2026-12-16T06:21:09Z",
+          "updatedAt": "2026-12-16T06:21:09Z"
         }
       ]
     },
