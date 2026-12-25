@@ -268,7 +268,7 @@ Agent credential provisioning typically includes two phases:
 
 1. **Initial Provisioning**: The process by which an agent first acquires a credential bound to its identity. This often occurs immediately after deployment or instantiation and is based on verified properties of the agent (e.g., deployment context, posture assessment results, or orchestration metadata).
 2. **Rotation/Renewal**: The automatic refresh of short-lived credentials before expiration. Continuous rotation ensures that credentials remain valid only for the minimum necessary time and that authorization state reflects current operational conditions.
-3. **Deprovisioning**: The termination of an agent's credentials when the agent is retired, when its posture no longer satisfies policy, or when its identity is believed to be compromised. At a minimum, deprovisioning stops renewal so that outstanding short-lived credentials expire and are not replaced. Where the change must take effect before expiry, the issuer signals the status change to relying parties and to the issuers of any credentials derived from the agent's primary credential, so that the derived credentials are revoked or cease to be accepted as well.
+3. **Deprovisioning**: The termination of an agent's credentials when the agent is retired, when its posture no longer satisfies policy, or when its identity is believed to be compromised. At a minimum, deprovisioning stops renewal so that outstanding short-lived credentials expire and are not replaced. Where the change must take effect before expiry, the issuer signals the status change to relying parties and to the issuers of any credentials derived from the agent's primary credential, so that the derived credentials are revoked or cease to be accepted as well. Deprovisioning an agent does not by itself reach agents that were created at its request and hold credentials of their own.
 
 The use of short-lived credentials provides a significant improvement in the risk profile and risk of credential exposure. It provides an alternative to explicit revocation mechanisms and simplifies lifecycle management in large, automated environments while removing the risks of downtime as a result of credential expiry.
 
@@ -462,6 +462,10 @@ The authors would like to thank:
 
 # Document History
    \[\[ To be removed from the final specification ]]
+  -02
+
+   * Note that deprovisioning does not reach agents created at the deprovisioned agent's request (https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/193)
+
   -01
 
    * Editorial updates
