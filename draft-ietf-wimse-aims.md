@@ -371,6 +371,14 @@ An OAuth authorization server MAY conclude that the level of access requested by
 
 Interactive agent frameworks may also solicit user confirmation directly during task execution (for example tool invocation approval or parameter confirmation). Such interactions do not by themselves constitute authorization and MUST be bound to a verifiable authorization grant issued by the authorization server. The agent SHOULD therefore translate user confirmation into an OAuth authorization event (e.g., step-up authorization via CIBA) before accessing protected resources.
 
+Where user confirmation is specific to an operation, the authorization server SHOULD preserve the confirmed operation, its target, and authorization-relevant parameter constraints in the resulting authorization and make those constraints available to the resource server. {{?OAUTH-RAR=RFC9396}} provides one mechanism through `authorization_details`, conveyed in an access token or a token introspection response. The resource server SHOULD enforce those constraints when processing the request.
+
+The confirmation presented to the User SHOULD be generated from the same operation, target and parameter constraints that the resulting authorization carries, so that what the User confirms and what the resource server enforces come from one source.
+
+The authorization SHOULD be bound to the content that was presented, for example through a digest, so that the two can be compared later. If that content can hold personal data, the digest SHOULD also cover a high-entropy random value, which is kept with the record of the content and not carried in the authorization.
+
+This binding shows what was presented for confirmation. It does not show that the User read or understood it.
+
 This model aligns with user-solicitation patterns such as those described by the Model Context Protocol ({{MCP}}), where an agent pauses execution and requests user confirmation before performing sensitive actions. The final authorization decision remains with the authorization server, and the agent MUST NOT treat local UI confirmation alone as sufficient authorization.
 
 **Note:** Additional specification or design work may be needed to define how out-of-band interactions with the User occur at different stages of execution. CIBA itself only accounts for client initiation, which doesn't map well to cases that envision the need for User confirmation to occur mid-execution.
