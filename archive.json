@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T05:14:15.378831+00:00",
+  "timestamp": "2026-12-27T04:44:38.010406+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3274,7 +3274,7 @@
       "labels": [],
       "body": "Section 10.7 says a user confirmation, \"for example tool invocation approval or parameter confirmation\", \"MUST be bound to a verifiable authorization grant issued by the authorization server\", and that the agent SHOULD turn the confirmation into an OAuth authorization event before it accesses protected resources.\n\nThe section does not explain whether this binding preserves the confirmed operation and authorization-relevant parameters through access-token issuance and resource-server enforcement. Suppose a user confirms \"transfer 20 to account A\". If the resulting access token conveys only a broad transfer scope, and no additional control preserves the confirmed amount and recipient, the resource server may accept a different transfer.\n\nSection 10.5 already names this risk for tokens passed between services: a token reused \"to invoke a new transaction with different parameters (e.g. increase the transaction amount ...)\". The same reasoning applies to the authorization that a confirmation produces.\n\nThe authorization server and resource server need a shared interpretation of the confirmed constraints. Otherwise obtaining confirmation does not establish which later requests it authorizes.\n\nSuggested addition, after the \"MUST be bound\" sentence:\n\n> Where user confirmation is specific to an operation, the authorization server SHOULD preserve the confirmed operation and authorization-relevant parameter constraints in the resulting authorization and make those constraints available to the resource server. {{RFC9396}} provides one mechanism through `authorization_details`, conveyed in an access token or a token introspection response. The resource server SHOULD enforce those constraints when processing the request.\n\nThis would add RFC 9396 to the references; the draft does not currently cite it. #154 proposes RAR metadata for discovery in Section 10.10. This issue is about what the Section 10.7 binding preserves, and the two would share the reference.\n\n",
       "createdAt": "2026-10-23T23:02:24Z",
-      "updatedAt": "2026-12-23T13:25:01Z",
+      "updatedAt": "2026-12-25T11:48:33Z",
       "closedAt": null,
       "comments": [
         {
@@ -3339,6 +3339,27 @@
           "body": "@arjhun-alt @sftimeless I'd support this wording, and I agree with \"bound to\" over \"carry\".\n\nOne detail on the privacy reason: a plain digest doesn't hide the content by itself. Confirmation text often has few possible values (a member, a team, an amount), so anyone who holds the authorization could hash likely candidates and compare. SD-JWT relies on a high-entropy salt in its digests for the same reason (RFC 9901, Section 9.3).\n\nIf that is useful here, the second paragraph could read:\n\n> The authorization SHOULD be bound to the content that was presented, for example through a digest, so that the two can be compared later. If that content can hold personal data, the digest SHOULD also cover a high-entropy random value, which is kept with the record of the content and not carried in the authorization.\n\nWhoever holds that record can still make the comparison.\n\nAI assisted with drafting this reply.",
           "createdAt": "2026-12-23T13:25:01Z",
           "updatedAt": "2026-12-23T13:25:01Z"
+        },
+        {
+          "author": "msaleme",
+          "authorAssociation": "NONE",
+          "body": "Thanks, all. Here is the thread's text put together as one proposal for the Human in the Loop section, after the \"MUST be bound to a verifiable authorization grant\" sentence:\n\n> Where user confirmation is specific to an operation, the authorization server SHOULD preserve the confirmed operation, its target, and authorization-relevant parameter constraints in the resulting authorization and make those constraints available to the resource server. {{RFC9396}} provides one mechanism through `authorization_details`, conveyed in an access token or a token introspection response. The resource server SHOULD enforce those constraints when processing the request.\n>\n> The confirmation presented to the User SHOULD be generated from the same operation, target and parameter constraints that the resulting authorization carries, so that what the User confirms and what the resource server enforces come from one source.\n>\n> The authorization SHOULD be bound to the content that was presented, for example through a digest, so that the two can be compared later. If that content can hold personal data, the digest SHOULD also cover a high-entropy random value, which is kept with the record of the content and not carried in the authorization.\n>\n> This binding shows what was presented for confirmation. It does not show that the User read or understood it.\n\nThe first paragraph is the original suggestion with the target added (@sftimeless). The second and third are @arjhun-alt's, with \"bound to\" rather than \"carry\", and the third adds @suirindo's salt so a low-entropy confirmation cannot be recovered by hashing candidates. The last is @sftimeless's boundary. I dropped the RFC 9396 example from the second paragraph because the first already gives it.\n\nThe text stays mechanism-independent, with RFC 9396 as the example. It adds RFC 9396 to the references, which #154 would also need. The question of binding the confirmation to the tool definition stays out of this issue, as agreed above.\n\nIf the editors would find a PR easier to review, I'm happy to open one.\n",
+          "createdAt": "2026-12-24T14:05:10Z",
+          "updatedAt": "2026-12-24T14:05:10Z"
+        },
+        {
+          "author": "Santiago1971",
+          "authorAssociation": "NONE",
+          "body": "The cases discussed here can be replayed offline against supplied snapshots. That replay checks the signed binding of the confirmed operation, its target, and the authorization-relevant parameters, and the comparison of a later request with those constraints. It does not prove that an authorization server issued the grant, that a revocation state is current, that a transport proof of possession was checked, or that a resource server executed the request.\n\nSection 10.7 in this issue is the Human in the Loop section. In draft-ietf-wimse-aims-01 that section is 10.8. The text there says a confirmation obtained during task execution \"MUST be bound to a verifiable authorization grant issued by the authorization server\", and that local UI confirmation alone is not sufficient authorization. The gap in this issue is whether that binding preserves what was confirmed through token issuance and resource-server enforcement.\n\nThe rows follow the proposal collected on 24 December 2026, which is not recorded here as adopted: preserve \"the confirmed operation, its target, and authorization-relevant parameter constraints\", make those constraints available to the resource server, and have the resource server enforce them. RFC 9396 `authorization_details`, in an access token or a token introspection response, is the example mechanism. The field names in the rows are fixture names, not proposed wire fields.\n\nEach confirmation record is bound by a co-signed `botvow/0.3` receipt (Ed25519 and ML-DSA-87) over the confirmed operation, its target, the parameters, whether the constraints were preserved and made available, and a digest of the content presented for confirmation. The presented-content digest is a fixture rule: SHA-256 of the RFC 8785 canonical JSON of that content, and, where the content can hold personal data, of that content together with a high-entropy salt kept with the record and not carried in the authorization. The proposal says \"for example through a digest\" and does not specify the encoding. An encoding other than this fixture rule is held as `unknown_input`.\n\nOffline replay checks that binding, the two signatures, the presented-content digest, and the request comparison against the supplied request, declaration and enforcement-point snapshots. It does not show that the User read or understood what was presented. A match at an enforcement point in front of the resource server is held, because it does not show that the resource server enforced the same constraints. A declaration-binding result of `EXPECTED_MISS` is also held: the declarations and the subject digest are unchanged, and that is not evidence of resource-server enforcement. `execution_authorized` stays false.\n\n28 offline rows are pinned on `Santiago1971/botvow` `main` at [`d7f62852`](https://github.com/Santiago1971/botvow/commit/d7f628527edf18f2c91345f716c22d5891e2ca85):\n\n- \"transfer 20 to account A\", with the confirmed amount and recipient preserved and available, matches the later request\n- a later request that increases the amount, changes the recipient, or changes the operation does not match those constraints\n- a broad transfer scope that does not preserve the confirmed amount and recipient is `constraints_not_preserved`, including when the supplied request happens to be the confirmed transfer\n- removing member M1 from team T1 does not authorize the same removal from team T2; the target is part of what was confirmed\n- reusing an earlier declaration binding after the bundle, task, or action declaration changed is `G1_SUBJECT_MISMATCH`\n- when only a fictional external tool definition changed, the declaration check is `EXPECTED_MISS` and is held\n- constraints made available through a token introspection response can be compared with the request; constraints preserved but not made available are `constraints_not_available`\n- a screen drawn separately from the content the digest covers is `presented_content_mismatch`\n- a salted digest of personal content can still be compared by whoever holds the record; a salt carried in the authorization is rejected; an unsalted digest of that content is held\n- an authorization record rewritten away from its signed binding is `tampered_binding`\n- local UI confirmation alone is not treated as authorization\n- whether the confirmation should also identify the tool definition is left out of this issue and is held as `unknown_input`\n- a previously granted approval does not resolve a tool-contract integrity hold, and an unchanged input schema does not establish that the tool's behavior is unchanged\n\nReproduce locally (Python with ML-DSA-87 support):\n\n```bash\npython3 scripts/run_wimse_aims_vectors.py --table\n```\n\nOpen points that remain in the thread: the 24 December text is a proposal and has not been recorded as adopted; the digest encoding, canonicalization and salt encoding are not specified; whether the confirmed operation should also identify the tool definition stays out of this issue; and a presented-content binding shows what was presented, not that the User read or understood it.\n",
+          "createdAt": "2026-12-25T11:00:36Z",
+          "updatedAt": "2026-12-25T11:00:36Z"
+        },
+        {
+          "author": "arjhun-alt",
+          "authorAssociation": "NONE",
+          "body": "Thanks for putting this together, @msaleme. The second and third paragraphs still say what I meant. I also agree with @suirindo's addition: a short confirmation text could be guessed from a plain digest, and the random value prevents that. I'd support a PR with this text.",
+          "createdAt": "2026-12-25T11:48:32Z",
+          "updatedAt": "2026-12-25T11:48:32Z"
         }
       ]
     },
@@ -3684,7 +3705,7 @@
       "labels": [],
       "body": "While reviewing Section 11, I noticed that the document covers how participants should respond when they receive a risk or revocation signal. However, what happens when these signals are no longer available or the posture information becomes stale?\n\nFor example, an agent may still have a valid credential and an active session, but the relying party may no longer be receiving security updates due to a network issue or a failure in the monitoring system. In this case, the agent could continue operating based on an outdated authorization decision.\n\nWould it make sense to include some guidance on how deployments should handle these scenarios?\n\nOne suggestion would be to allow deployments to define an acceptable freshness threshold for security signals and re-evaluate authorization when that threshold is exceeded. Depending on the risk and local policy, this could result in reduced privileges or temporary suspension of access until the security context can be re-established.\n\nI think this would complement the existing continuous access evaluation and remediation guidance in Section 11 without introducing any additional protocol requirements.",
       "createdAt": "2026-12-15T02:40:11Z",
-      "updatedAt": "2026-12-24T02:46:18Z",
+      "updatedAt": "2026-12-24T06:10:49Z",
       "closedAt": null,
       "comments": [
         {
@@ -3735,6 +3756,13 @@
           "body": "One practical edge case to add alongside stale posture signals in Section 11: when a local enforcement or risk-check service drops mid-session, the agent client itself may hide the failure.\n\nIn 45 local-stub runs on Claude Code 2.1.347 and Codex 0.178.0 / 0.179.0 (`GenAI-Security-Project/agent-control-standard#862`, vectors in `aaif/wg-attestation-and-evidence#4` at `c3c44b20ab`), stopping the policy guardian after an allowed write blocked the next write with `transport_failure`. Even so, the client CLI exited `0` (and in 9 separate filesystem-error runs where the shell tool exited `1`, the client CLI still exited `0`).\n\nTwo concrete points that may help Section 11:\n1. Keep an unavailable or timed-out posture/enforcement signal distinct in audit records from an explicit policy refusal, even when both fail closed.\n2. State that a relying party or auditor cannot treat a client exit code or agent completion message as evidence that a signal check passed or that a side effect did or did not occur.\n\n(Note: those runs used fixed local model stubs rather than live models.)\n",
           "createdAt": "2026-12-24T02:46:18Z",
           "updatedAt": "2026-12-24T02:46:18Z"
+        },
+        {
+          "author": "phiomegaruntime-rgb",
+          "authorAssociation": "NONE",
+          "body": "Thanks @duolaAmengweb3 for highlighting the difference between client completion and the outcome of an action. I suggest adding the following to Section 11, alongside the guidance on stale signals.\n\n> When a required posture or enforcement check cannot be completed, the relying party should record the reason separately from an explicit policy denial. The audit record should distinguish the check result, the client's completion status, and the observed outcome of the requested action. A successful client exit alone establishes neither that the check passed nor that the action occurred. If the action's outcome cannot be established, record it as unknown and reconcile it before retrying an action that could have duplicate effects.\n\nUsing M (Massimiliano Brighindi) as the research method, I checked what evidence survives when an audit record retains only the client exit code. In the attached example, 24 distinct records map to two exit codes, with 12 possible check/outcome pairs per code. This is a logical consistency check. It does not reproduce the client experiments above or assume that every combination occurs in practice.\n\nRun python3 verify.py and compare the output with expected.txt. AI-assisted implementation, verification and writing.\n\n[M_AIMS_191_audit_evidence.zip](https://github.com/user-attachments/files/36793472/M_AIMS_191_audit_evidence.zip)",
+          "createdAt": "2026-12-24T06:10:49Z",
+          "updatedAt": "2026-12-24T06:10:49Z"
         }
       ]
     },
@@ -3766,7 +3794,7 @@
       "labels": [],
       "body": "When one agent causes another to be created with its own identifier and\ncredentials, the draft doesn't say how the two are linked. Three things follow,\nat every level of nesting:\n\n1. Nothing records which agent asked for the new one.\n2. Nothing relates the new agent's permissions to its creator's.\n3. Retiring an agent doesn't retire the agents it created. If a created\n   agent is its own workload, as AIMS expects, it gets its own credential\n   from the provisioning system, not from its creator. Deprovisioning\n   only revokes credentials derived from the retired agent's own.\n\npossible example is an agent creates several sub-agents at runtime, and some of\nthose create their own. One agent in the middle of that tree is found to be\ncompromised. It and everything it created should be revocable together, without\ntouching its creator or its siblings.\n\nCurrent coding agents show how things are done today. In oh-my-pi, Codex CLI,\nGemini CLI, OpenCode, and Goose, sub-agents reuse the parent session's\ncredentials, so a service can't tell the levels apart or revoke one branch of\nthe credential / agent tree. Each caps nesting differently, from none to two\ngenerations by default (Claude Code documents three).\n\nAs far as I can tell, no existing standard or adopted draft covers this. The\nclosest thing I found is Microsoft Entra Agent ID, where agent identities are\ncreated from a \"blueprint\" and can be disabled together, but that is only two\nlevels deep. I understand AIMS points to existing specs and doesn't define new\nmechanisms, so I'm not asking for one. Two questions instead:\n\n- Would a sentence in Deprovisioning make sense, saying it does not reach\n  agents created at the request of the deprovisioned agent?\n- Is this one for the gaps list (#182)?\n\nRelated: #83 (compromised orchestrator), #86, #125, #160\n",
       "createdAt": "2026-12-21T22:05:57Z",
-      "updatedAt": "2026-12-22T21:54:31Z",
+      "updatedAt": "2026-12-25T21:29:53Z",
       "closedAt": null,
       "comments": [
         {
@@ -3775,6 +3803,13 @@
           "body": "Yes to both, as I read -01.\n\n**The sentence.** Deprovisioning reaches \"the issuers of any credentials derived from the agent's primary credential\". An agent that got its own credential from the provisioning system is outside that, and a reader can take the text as covering it. Possible wording: \"This does not reach agents that were created at the request of the deprovisioned agent and hold credentials of their own.\"\n\n**The gaps list (#182).** I would make it an entry of its own, next to the one on the principal's standing, because the two withdrawals reach different agents. A compromised agent takes its own branch with it, and leaves its creator and its siblings. A user who is no longer accepted takes every agent that acts for them. Both need two things the text does not have: a record, kept where agents are provisioned, of which agent asked for each new one and for whom it acts; and a stated bound, counted from the withdrawal, until the last agent in reach is refused.\n\nThat record can stay with the issuers that act on it. Relying parties need the status, not the lineage, and a lineage carried in every credential would let them map the tree.\n\nDrafted with AI, reviewed by me.",
           "createdAt": "2026-12-22T21:54:31Z",
           "updatedAt": "2026-12-22T21:54:31Z"
+        },
+        {
+          "author": "NeuroWinter",
+          "authorAssociation": "NONE",
+          "body": "Hey there Marc,\n\nThank you for your response, and I agree on both points. However the wording of\nthe sentence I think needs a slight change. I would add \"by itself\", as to not\nrule out deployments that do track this.\n\n`Deprovisioning an agent does not by itself reach agents that were created at\nits request and hold credentials of their own.`\n\nFor the gaps entry, I'd keep it to just the problem: nothing records which\nagent asked for another, so a withdrawal can't follow that link, and a created\nagent can go on renewing its own credentials with no party responsible for it.\nHow that is solved, and which created agents should end with their creator,\nseems out of scope for this document. The WIMSE list might be a better place\nfor that conversation.\n",
+          "createdAt": "2026-12-25T21:29:52Z",
+          "updatedAt": "2026-12-25T21:29:52Z"
         }
       ]
     }
@@ -9492,6 +9527,66 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 194,
+      "id": "PR_kwDOQP22qc8AAAABaNuNYw",
+      "title": "Note that deprovisioning does not reach created agents",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/194",
+      "state": "OPEN",
+      "author": "NeuroWinter",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Deprovisioning signals the issuers of credentials derived from the agent's primary credential. An agent created at the deprovisioned agent's request that holds its own credential is outside that, and the text could be read as covering it. Say so explicitly.\n\nAlso start the -02 block in Document History.\n\nRefs #193",
+      "createdAt": "2026-12-25T21:39:43Z",
+      "updatedAt": "2026-12-25T21:39:43Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
+      "baseRefName": "main",
+      "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
+      "headRepository": "NeuroWinter/draft-ietf-wimse-aims",
+      "headRefName": "deprovisioning-created-agents",
+      "headRefOid": "f9b7d425a97cdde820e4ccc78c8599a7de265326",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 195,
+      "id": "PR_kwDOQP22qc8AAAABaPE71g",
+      "title": "Human in the Loop: preserve confirmed operation constraints through resource-server enforcement",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/195",
+      "state": "OPEN",
+      "author": "msaleme",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Closes #162.\n\nThis adds the text consolidated in #162 to the Human in the Loop section, after the paragraph that says user confirmation \"MUST be bound to a verifiable authorization grant issued by the authorization server\". The issue calls this section 10.7; in -01 it is 10.8.\n\nThe four paragraphs are the proposal from https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/162#issuecomment-8035505451, unchanged:\n\n1. The authorization server preserves the confirmed operation, its target and its parameter constraints, and the resource server enforces them. RFC 9396 `authorization_details` is the example mechanism (@sftimeless added the target).\n2. The confirmation shown to the User is generated from the same constraints that the authorization carries (@arjhun-alt).\n3. The authorization is bound to the presented content, with a high-entropy random value in the digest when that content can hold personal data (@arjhun-alt, salt from @suirindo).\n4. The binding shows what was presented, not that the User read or understood it (@sftimeless).\n\nRFC 9396 is added as an informative reference (`{{?OAUTH-RAR=RFC9396}}`), since the text names it as one mechanism rather than requiring it. #154 would need the same reference.\n\nOut of scope, as agreed in the issue: whether the confirmation should also identify the tool definition.\n\nNotes for the editors:\n- #189 changes the next paragraph (the MCP sentence). The hunks are adjacent, so whichever merges second may need a trivial rebase.\n- I have not added a Document History entry, because #194 opens the -02 block. I can add a line once that lands, or the editors can.\n\nI used an AI assistant (Claude, Anthropic) to prepare this change. I reviewed the content and approved this pull request.\n",
+      "createdAt": "2026-12-25T23:50:05Z",
+      "updatedAt": "2026-12-27T04:28:10Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
+      "baseRefName": "main",
+      "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
+      "headRepository": "msaleme/draft-ietf-wimse-aims",
+      "headRefName": "hitl-preserve-confirmed-constraints",
+      "headRefOid": "799c697ed57dc334bcac4628f1e8f008f6bc2e46",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "suirindo",
+          "authorAssociation": "NONE",
+          "body": "@msaleme Thank you for carrying this over from #162. I read the diff and support merging it. The sentence on the random value says what I meant: it stays with the record of the content and is not carried in the authorization, so someone who only holds the token cannot test guesses against the digest.\n\nOne question, which I would keep out of this PR. The text binds what was confirmed, but not how often it can be used. If a User confirms one payment and the token is still valid, a repeated request meets the same constraints again. Is that left to the resource server on purpose, or is it worth a separate issue?\n\nI work on Agent Role Contracts at Netsujo. AI assisted with the wording.",
+          "createdAt": "2026-12-27T04:28:10Z",
+          "updatedAt": "2026-12-27T04:28:10Z"
+        }
+      ],
       "reviews": []
     }
   ]
