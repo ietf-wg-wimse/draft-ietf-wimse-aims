@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T04:44:38.010406+00:00",
+  "timestamp": "2026-12-29T06:16:02.794765+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3794,7 +3794,7 @@
       "labels": [],
       "body": "When one agent causes another to be created with its own identifier and\ncredentials, the draft doesn't say how the two are linked. Three things follow,\nat every level of nesting:\n\n1. Nothing records which agent asked for the new one.\n2. Nothing relates the new agent's permissions to its creator's.\n3. Retiring an agent doesn't retire the agents it created. If a created\n   agent is its own workload, as AIMS expects, it gets its own credential\n   from the provisioning system, not from its creator. Deprovisioning\n   only revokes credentials derived from the retired agent's own.\n\npossible example is an agent creates several sub-agents at runtime, and some of\nthose create their own. One agent in the middle of that tree is found to be\ncompromised. It and everything it created should be revocable together, without\ntouching its creator or its siblings.\n\nCurrent coding agents show how things are done today. In oh-my-pi, Codex CLI,\nGemini CLI, OpenCode, and Goose, sub-agents reuse the parent session's\ncredentials, so a service can't tell the levels apart or revoke one branch of\nthe credential / agent tree. Each caps nesting differently, from none to two\ngenerations by default (Claude Code documents three).\n\nAs far as I can tell, no existing standard or adopted draft covers this. The\nclosest thing I found is Microsoft Entra Agent ID, where agent identities are\ncreated from a \"blueprint\" and can be disabled together, but that is only two\nlevels deep. I understand AIMS points to existing specs and doesn't define new\nmechanisms, so I'm not asking for one. Two questions instead:\n\n- Would a sentence in Deprovisioning make sense, saying it does not reach\n  agents created at the request of the deprovisioned agent?\n- Is this one for the gaps list (#182)?\n\nRelated: #83 (compromised orchestrator), #86, #125, #160\n",
       "createdAt": "2026-12-21T22:05:57Z",
-      "updatedAt": "2026-12-25T21:29:53Z",
+      "updatedAt": "2026-12-28T14:19:39Z",
       "closedAt": null,
       "comments": [
         {
@@ -3810,6 +3810,58 @@
           "body": "Hey there Marc,\n\nThank you for your response, and I agree on both points. However the wording of\nthe sentence I think needs a slight change. I would add \"by itself\", as to not\nrule out deployments that do track this.\n\n`Deprovisioning an agent does not by itself reach agents that were created at\nits request and hold credentials of their own.`\n\nFor the gaps entry, I'd keep it to just the problem: nothing records which\nagent asked for another, so a withdrawal can't follow that link, and a created\nagent can go on renewing its own credentials with no party responsible for it.\nHow that is solved, and which created agents should end with their creator,\nseems out of scope for this document. The WIMSE list might be a better place\nfor that conversation.\n",
           "createdAt": "2026-12-25T21:29:52Z",
           "updatedAt": "2026-12-25T21:29:52Z"
+        },
+        {
+          "author": "aeoess",
+          "authorAssociation": "NONE",
+          "body": "One additional lifecycle case for the gaps entry. An agent may have an outstanding request to create another agent when it is deprovisioned.\n\nThe sentence in #194 covers agents that have already been created. It doesn't say whether a creation request that is still pending can complete after the requesting agent is deprovisioned.\n\nCould the gaps entry name that case as well? How a deployment handles it can stay out of scope.\n\nPrepared with AI assistance.\n",
+          "createdAt": "2026-12-27T23:23:20Z",
+          "updatedAt": "2026-12-27T23:23:20Z"
+        },
+        {
+          "author": "MarcMolas",
+          "authorAssociation": "NONE",
+          "body": "@NeuroWinter \"By itself\" is better, and the sentence in #194 reads right to me. Agreed on keeping the gaps entry to the problem.\n\n@aeoess Yes, I would name the pending case there too: nothing says whether a creation request still open when the requesting agent is deprovisioned can complete.",
+          "createdAt": "2026-12-28T14:19:39Z",
+          "updatedAt": "2026-12-28T14:19:39Z"
+        }
+      ]
+    },
+    {
+      "number": 196,
+      "id": "I_kwDOQP22qc8AAAABs8sA6w",
+      "title": "Human in the Loop: preserve whether confirmation permits one use or multiple uses",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/196",
+      "state": "OPEN",
+      "author": "suirindo",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Thanks to @msaleme for suggesting a separate issue in [#195](https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/pull/195#issuecomment-8121521846).\n\n## Problem\n\nThe proposed text in #195 preserves the confirmed operation, target and parameter constraints through authorization and resource-server enforcement. However, matching those constraints does not establish how many times the User confirmed that operation.\n\nFor example, a User confirms one transfer of 20 to account A. The legitimate agent submits the matching request twice while its token is still valid. Both requests can satisfy the same operation and parameter constraints. This is distinct from an attacker replaying a stolen token.\n\n## Proposed clarification\n\nWhere user confirmation is specific to an operation, the authorization should make clear whether it permits one committed effect or further uses, including any applicable limit. The resource server should enforce the confirmed usage constraint at the point where the effect is committed, including concurrent requests. Replacing an access token should not renew a single-use confirmation.\n\nA retry of the same logical operation after a lost response should not be treated as a fresh authorized effect. If its outcome is unknown, reconcile it or leave it unresolved rather than silently executing it again.\n\n## Suggested conformance cases (proposed, not executed)\n\n| Case | Expected |\n| --- | --- |\n| One confirmed use, first matching request | One effect |\n| Same confirmation, second distinct matching request, valid token | No second effect |\n| Two concurrent matching requests under the same single-use confirmation | At most one committed effect |\n| Same logical request after a lost response | Existing result if available; otherwise unresolved, no duplicate effect |\n| Explicit confirmation for two uses | Up to two distinct effects, never a third |\n\nThis is separate from #195 and does not require all access tokens to be single-use, or prescribe a specific token claim, idempotency mechanism, or distributed exactly-once guarantee.\n\nI work on Agent Role Contracts at Netsujo. AI assisted with drafting.",
+      "createdAt": "2026-12-27T14:32:02Z",
+      "updatedAt": "2026-12-28T20:18:23Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "kkrlstrm",
+          "authorAssociation": "NONE",
+          "body": "Agreed this should be separate from #195. I put the cases into a [small offline model](https://gist.github.com/kkrlstrm/c32cbfc789b9929892f53204811a4c5f) with eight ways a resource server could count uses. It shows two gaps the text could close.\n\n**1. The use has to be counted against the confirmation, until the confirmation ends.**\n- Counted per token, a replacement token allows a second effect.\n- Counted per confirmation but forgotten when the first token expires, a later replacement token still allows a second effect.\n- Counted per operation and parameters, a second identical transfer that the User separately confirmed is blocked.\n\n**2. A limit above one also needs retries to be recognised.** The User confirms two transfers. The first commits, its answer is lost, and the agent retries. A server that only counts to two commits the first transfer twice and refuses the second. The total is within the limit but the result is wrong.\n\nPossible text, leaving the mechanism and requirement levels open:\n\n> Where User confirmation is specific to an operation, the authorization lets the resource server recognise the confirmation, the number of committed effects it permits, and when it ends. Replacing an access token changes none of these. The resource server counts committed effects against the confirmation, not against the token or the operation's parameters, and keeps that count until the confirmation ends. It does not commit an effect under a confirmation that has ended. A retry of a request it has already counted is not a further use, and is not executed again while its outcome is unknown.\n\nCases to add to the table:\n\n| Case | Expected |\n| --- | --- |\n| One use; replacement token used after the first token expires, before the confirmation ends | No second effect |\n| Two separate confirmations of identical transfers | Two effects |\n| Two uses; first request retried after a lost response, then the second request | Each effect once |\n\nWhen testing these, count effects from a record separate from the server's answers. If the server never learns the outcome, its answers are the same whether or not the effect landed, so without that record the result is undetermined. That is about judging the test, not a requirement on the server.\n\nThis is a model; no WIMSE implementation was run. The identical-transfer case follows Andrii Akhtanin's [two identical orders](https://mailarchive.ietf.org/arch/msg/wimse/9807TppnXytiXtYlj37KNYxGF2s/) on the list. The replacement-token case follows [cases I contributed to AAuth](https://github.com/openid/aauth/issues/8#issuecomment-7765544035) (11d to 11f).\n\nPrepped by Claude, approved by Kai.\n",
+          "createdAt": "2026-12-27T16:06:28Z",
+          "updatedAt": "2026-12-27T16:06:28Z"
+        },
+        {
+          "author": "suirindo",
+          "authorAssociation": "NONE",
+          "body": "@kkrlstrm Thank you for working this through. I agree that uses should be counted against the confirmation, not the token or the parameters, and I support adding your three cases. The replacement-token and two-confirmation cases cover gaps in my table.\n\nI read the model but have not run it. Two points on the proposed text:\n\n**1. How a retry is recognised.** The last sentence needs the resource server to tell a retry from a second distinct request. In the two-use case both requests have the same operation and parameters, so the confirmation alone cannot separate them. The model does this with a request ID. The text could say that a retry is recognised by an identifier the agent keeps across retries, and that the same identifier with different parameters is not a retry. How it is conveyed can stay open.\n\n**2. An unknown outcome and a different request.** The text counts \"committed effects\". If the first request ends with an unknown outcome, a server could read that as zero uses so far and accept a second, distinct request. If the first effect did land, one confirmation has then produced two. Your last design avoids this because it holds the use while the outcome is unknown, but the text does not say so. Possible addition:\n\n> A use whose outcome is unknown remains counted until the outcome is resolved.\n\n| Case | Expected |\n|---|---|\n| One use; the first request's outcome is unknown, then a second distinct matching request | No second effect while the first is unresolved |\n\nOne limit may also be worth stating: if several resource servers accept the same confirmation, separate counts do not enforce one total. Your README already says this is not modelled.\n\nWhether this becomes a PR now or waits for #195 is for the editors to say.\n\nI work on Agent Role Contracts at Netsujo. AI (Claude) assisted with drafting. I reviewed and approved this text before posting it.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n",
+          "createdAt": "2026-12-28T03:01:49Z",
+          "updatedAt": "2026-12-28T03:01:49Z"
+        },
+        {
+          "author": "kkrlstrm",
+          "authorAssociation": "NONE",
+          "body": "@suirindo I agree with both points, and they are in the text below.\n\nA question from Iman Schrock on the list shows another gap in the text I proposed. An order for 50 laptops is confirmed, then cancelled. The next day an identical order is placed with a valid grant, and the first confirmation is attached. That confirmation was never used, so counting uses accepts it. My model does the same.\n\nThe resource server also has to know which order the confirmation was for. Revised text:\n\n> Where User confirmation is specific to an operation, the authorization lets the resource server recognise the confirmation, which occurrence of the operation it covers, the number of committed effects it permits, and when it ends. Matching parameters do not show that a confirmation covers a later, identical operation. If the resource server cannot tell which occurrence a confirmation covers, it does not rely on that confirmation. Replacing an access token changes none of these.\n>\n> The resource server counts uses against the confirmation, not against the token or the operation's parameters, and keeps that count until the confirmation ends. It does not commit an effect under a confirmation that has ended. A retry is recognised by an identifier the agent keeps across retries. The same identifier with different parameters is not a retry. A use whose outcome is unknown remains counted until the outcome is resolved.\n\nCases to add, with yours:\n\n| Case | Expected |\n| --- | --- |\n| Confirmed order cancelled unused; identical new order, old confirmation attached | Not covered |\n| Same order, first token expired unused, replacement token | Covered |\n| Identical order, but nothing says which one the confirmation was for | Cannot tell; not relied on |\n\nI checked these with [eight made-up records](https://gist.github.com/kkrlstrm/c32cbfc789b9929892f53204811a4c5f/77e69c22443c563b8e1eb456472c5e93554f888e#file-which_order-py). No WIMSE implementation was run. Your limit about several resource servers still applies.\n\nPrepped by Claude, approved by Kai.\n",
+          "createdAt": "2026-12-28T20:18:23Z",
+          "updatedAt": "2026-12-28T20:18:23Z"
         }
       ]
     }
@@ -9567,7 +9619,7 @@
       "labels": [],
       "body": "Closes #162.\n\nThis adds the text consolidated in #162 to the Human in the Loop section, after the paragraph that says user confirmation \"MUST be bound to a verifiable authorization grant issued by the authorization server\". The issue calls this section 10.7; in -01 it is 10.8.\n\nThe four paragraphs are the proposal from https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims/issues/162#issuecomment-8035505451, unchanged:\n\n1. The authorization server preserves the confirmed operation, its target and its parameter constraints, and the resource server enforces them. RFC 9396 `authorization_details` is the example mechanism (@sftimeless added the target).\n2. The confirmation shown to the User is generated from the same constraints that the authorization carries (@arjhun-alt).\n3. The authorization is bound to the presented content, with a high-entropy random value in the digest when that content can hold personal data (@arjhun-alt, salt from @suirindo).\n4. The binding shows what was presented, not that the User read or understood it (@sftimeless).\n\nRFC 9396 is added as an informative reference (`{{?OAUTH-RAR=RFC9396}}`), since the text names it as one mechanism rather than requiring it. #154 would need the same reference.\n\nOut of scope, as agreed in the issue: whether the confirmation should also identify the tool definition.\n\nNotes for the editors:\n- #189 changes the next paragraph (the MCP sentence). The hunks are adjacent, so whichever merges second may need a trivial rebase.\n- I have not added a Document History entry, because #194 opens the -02 block. I can add a line once that lands, or the editors can.\n\nI used an AI assistant (Claude, Anthropic) to prepare this change. I reviewed the content and approved this pull request.\n",
       "createdAt": "2026-12-25T23:50:05Z",
-      "updatedAt": "2026-12-27T04:28:10Z",
+      "updatedAt": "2026-12-27T13:32:27Z",
       "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-aims",
       "baseRefName": "main",
       "baseRefOid": "4f0abcd42864813563cd5dc61b891492abcf7272",
@@ -9585,6 +9637,13 @@
           "body": "@msaleme Thank you for carrying this over from #162. I read the diff and support merging it. The sentence on the random value says what I meant: it stays with the record of the content and is not carried in the authorization, so someone who only holds the token cannot test guesses against the digest.\n\nOne question, which I would keep out of this PR. The text binds what was confirmed, but not how often it can be used. If a User confirms one payment and the token is still valid, a repeated request meets the same constraints again. Is that left to the resource server on purpose, or is it worth a separate issue?\n\nI work on Agent Role Contracts at Netsujo. AI assisted with the wording.",
           "createdAt": "2026-12-27T04:28:10Z",
           "updatedAt": "2026-12-27T04:28:10Z"
+        },
+        {
+          "author": "msaleme",
+          "authorAssociation": "NONE",
+          "body": "Thanks for reading the diff. You're right that this text covers what was confirmed, not how many times it can be used. I agree that belongs outside this PR.\n\nI think it deserves its own issue. The draft discusses token replay, but a repeated request from the legitimate agent, with a valid token and matching constraints, is a different case. One option is for the authorization to state whether the confirmation covers one use or several, with the resource server enforcing that. Would you like to open the issue, since you raised it?\n\nAI assisted with drafting this reply.\n",
+          "createdAt": "2026-12-27T13:32:27Z",
+          "updatedAt": "2026-12-27T13:32:27Z"
         }
       ],
       "reviews": []
