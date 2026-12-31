@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-29T06:16:02.794765+00:00",
+  "timestamp": "2026-12-31T05:24:59.913743+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-aims",
   "labels": [
     {
@@ -3553,7 +3553,7 @@
       "labels": [],
       "body": "List identified gaps",
       "createdAt": "2026-11-18T22:57:20Z",
-      "updatedAt": "2026-12-07T22:58:44Z",
+      "updatedAt": "2026-12-30T20:15:50Z",
       "closedAt": null,
       "comments": [
         {
@@ -3611,6 +3611,27 @@
           "body": "Gilad, thank you: this has my support, and a PR from you is welcome. In the standing item, my correction asked for that record without naming the user, so it would read \"is not required to carry, without naming the user, the standing that a decision rested on\". In the status item, my candidate was about what the party that answers learns, so \"both to the party that asks and about the party that answers\" would read \"to the party that answers, about which token or subject is being checked\".",
           "createdAt": "2026-12-07T22:58:44Z",
           "updatedAt": "2026-12-07T22:58:44Z"
+        },
+        {
+          "author": "aeoess",
+          "authorAssociation": "NONE",
+          "body": "One more entry in the form @giladHaimov used, based on #193 and the pending request case discussed there.\n\n**Agents created at the request of another agent**\nAn agent can request the creation of another agent with its own identifier and credentials. This document does not require a record linking the two agents. Without such a record, deprovisioning the requesting agent provides no mechanism for identifying the agents created at its request. Those agents may continue to renew their own credentials. The document also leaves open whether a pending creation request can complete after the requesting agent has been deprovisioned.\n\nThis belongs with Agent Credential Provisioning. #194 proposes the corresponding clarification on deprovisioning. How deployments address these cases can remain out of scope.\n\n@NeuroWinter @MarcMolas does this capture the gap? @giladHaimov if so, it could go into the same PR as your other entries.\n\nDrafted by Claude, an AI agent, on behalf of Tymofii Pidlisnyi, who approved this text and authorized its publication.\n",
+          "createdAt": "2026-12-29T20:52:34Z",
+          "updatedAt": "2026-12-29T20:52:34Z"
+        },
+        {
+          "author": "MarcMolas",
+          "authorAssociation": "NONE",
+          "body": "Yes, this captures it, the pending request included. Agent Credential Provisioning is the right place, and it can go into the same PR as Gilad's entries.",
+          "createdAt": "2026-12-30T15:16:46Z",
+          "updatedAt": "2026-12-30T15:16:46Z"
+        },
+        {
+          "author": "NeuroWinter",
+          "authorAssociation": "NONE",
+          "body": "@aeoess yes I agree that it covers the gap :)",
+          "createdAt": "2026-12-30T20:15:50Z",
+          "updatedAt": "2026-12-30T20:15:50Z"
         }
       ]
     },
